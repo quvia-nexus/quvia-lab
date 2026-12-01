@@ -4086,16 +4086,16 @@ input, textarea, select { font-family: var(--sans); }
         <div class="login-logo-text">QUVIA LAB</div>
         <div class="login-title">관리자 로그인</div>
       </div>
-      <div class="login-error" id="adminLoginErr">아이디 또는 비밀번호가 올바르지 않습니다.</div>
+      <div class="login-error" id="adminLoginErr">이메일 또는 비밀번호가 올바르지 않습니다.</div>
       <div class="form-group">
-        <label class="form-label">아이디</label>
-        <input class="form-input" id="adminId" type="text" placeholder="관리자 아이디">
+        <label class="form-label">관리자 이메일</label>
+        <input class="form-input" id="adminId" type="email" placeholder="관리자 이메일" autocomplete="username">
       </div>
       <div class="form-group">
         <label class="form-label">비밀번호</label>
-        <input class="form-input" id="adminPw" type="password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+        <input class="form-input" id="adminPw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doAdminLogin()">
       </div>
-      <button class="form-submit" onclick="doAdminLogin()">로그인</button>
+      <button class="form-submit" id="adminLoginBtn" onclick="doAdminLogin()">로그인</button>
     </div>
   </div>
 </div>
@@ -4795,6 +4795,7 @@ input, textarea, select { font-family: var(--sans); }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut as _fbSignOutFn, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCu3LVdeQbdxSL1mq3NM_DUpuMe9wRv-1Q",
@@ -4806,10 +4807,38 @@ const firebaseConfig = {
 };
 const _fbApp = initializeApp(firebaseConfig);
 const _db = getFirestore(_fbApp);
+const _auth = getAuth(_fbApp);
+
+// 관리자로 로그인할 수 있는 이메일 목록 (아카이브 관리자와 동일한 계정 사용)
+const ADMIN_EMAILS = ["admin@quvia-lab.com", "ssunny081@gmail.com"];
+
+// 관리자 로그인: 실제 비밀번호는 Firebase가 서버에서 확인 → 페이지 소스에 절대 노출되지 않음
+window._fbAdminSignIn = async (email, pw) => {
+  const cred = await signInWithEmailAndPassword(_auth, email, pw);
+  if(!ADMIN_EMAILS.includes(cred.user.email)){
+    await _fbSignOutFn(_auth);
+    throw new Error('관리자로 등록되지 않은 계정입니다.');
+  }
+  return cred.user;
+};
+window._fbAdminSignOut = () => _fbSignOutFn(_auth);
+window._fbCurrentAdmin = null;
+onAuthStateChanged(_auth, (user) => {
+  window._fbCurrentAdmin = (user && ADMIN_EMAILS.includes(user.email)) ? user.email : null;
+});
 
 // Firebase 함수들을 window에 등록해서 일반 스크립트에서 접근 가능하게
 window._fbSetDoc = (k, v) => {
-  return setDoc(doc(_db,'quvia',k), {value: v}).catch(e=>console.error('FB write:',e));
+  return setDoc(doc(_db,'quvia',k), {value: v}).catch(e=>{
+    console.error('FB write:',e);
+    // 권한 오류(관리자 로그인 만료 등)는 조용히 넘기지 않고 한 번 알려준다
+    if(e && e.code === 'permission-denied' && !window._permWarned){
+      window._permWarned = true;
+      alert('⚠️ 저장 권한이 없어 클라우드에 저장되지 않았습니다.\n관리자 로그인이 만료되었을 수 있어요. 다시 로그인한 뒤 같은 작업을 한 번 더 해주세요.');
+      setTimeout(()=>{ window._permWarned = false; }, 30000);
+    }
+    throw e;
+  });
 };
 window._fbGetAll = async () => {
   const keys = [
@@ -4820,7 +4849,10 @@ window._fbGetAll = async () => {
     'eventPopups','histories','passwords'
   ];
   let synced = 0;
+  const _isAdminNow = !!(_auth.currentUser && ADMIN_EMAILS.includes(_auth.currentUser.email));
   for(const k of keys){
+    // 비밀번호 관리 데이터는 관리자 로그인 상태에서만 읽는다 (보안 규칙과 동일)
+    if(k === 'passwords' && !_isAdminNow) continue;
     try {
       const snap = await getDoc(doc(_db,'quvia',k));
       if(snap.exists()){
@@ -4855,8 +4887,10 @@ const DB = {
   get:(k,d=[])=>{try{const v=localStorage.getItem('qv_'+k);return v?JSON.parse(v):d;}catch{return d;}},
   set:(k,v)=>{
     try{localStorage.setItem('qv_'+k,JSON.stringify(v));}catch(e){console.error(e);}
-    if(window._fbSetDoc) window._fbSetDoc(k,v);
-    else window.addEventListener('fbReady',()=>window._fbSetDoc(k,v),{once:true});
+    window._pendingSaveStart && window._pendingSaveStart();
+    const finish = ()=> window._pendingSaveEnd && window._pendingSaveEnd();
+    if(window._fbSetDoc) window._fbSetDoc(k,v).then(finish).catch(finish);
+    else window.addEventListener('fbReady',()=>window._fbSetDoc(k,v).then(finish).catch(finish),{once:true});
   },
   // 화면에 보여줄 임시 기본값만 채울 때 사용 (Firebase에는 절대 올리지 않음)
   // → 동기화가 일시적으로 실패했을 때 기본값이 실제 데이터를 덮어쓰는 사고를 방지
@@ -4867,16 +4901,72 @@ const DB = {
   // → 저장 직후 창을 닫거나 통신이 잠깐 끊겨도 조용히 유실되지 않도록 완료를 기다림
   setAwait: async (k,v)=>{
     try{localStorage.setItem('qv_'+k,JSON.stringify(v));}catch(e){console.error(e);}
-    if(!window._fbSetDoc){
-      await new Promise(res=>window.addEventListener('fbReady',res,{once:true}));
+    window._pendingSaveStart && window._pendingSaveStart();
+    try{
+      if(!window._fbSetDoc){
+        await new Promise(res=>window.addEventListener('fbReady',res,{once:true}));
+      }
+      await window._fbSetDoc(k,v);
+    }finally{
+      window._pendingSaveEnd && window._pendingSaveEnd();
     }
-    await window._fbSetDoc(k,v);
   },
   syncFromCloud: async ()=>{
     if(window._fbGetAll) return await window._fbGetAll();
     return new Promise(res=>window.addEventListener('fbReady',async()=>res(await window._fbGetAll()),{once:true}));
   }
 };
+
+/* ═══════════════════════════════════
+   저장 상태 표시 + 저장 중 이탈 방지
+   (DB.set / DB.setAwait를 쓰는 모든 저장 68곳에 자동 적용됨)
+═══════════════════════════════════ */
+(function(){
+  let pending = 0;
+  let hideTimer = null;
+  function badge(){
+    let el = document.getElementById('saveStatusBadge');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'saveStatusBadge';
+      el.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:3000;padding:8px 16px;border-radius:20px;font-size:0.78rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.18);transition:opacity .2s;pointer-events:none;';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  window._pendingSaveStart = function(){
+    pending++;
+    if(hideTimer){ clearTimeout(hideTimer); hideTimer=null; }
+    const el = badge();
+    el.textContent = '☁ 저장 중…';
+    el.style.background = '#fff3cd';
+    el.style.color = '#7a5c00';
+    el.style.opacity = '1';
+  };
+  window._pendingSaveEnd = function(){
+    pending = Math.max(0, pending-1);
+    if(pending === 0){
+      const el = badge();
+      el.textContent = '✅ 모두 저장됨';
+      el.style.background = '#e3ece3';
+      el.style.color = '#2d4a2d';
+      hideTimer = setTimeout(()=>{ el.style.opacity = '0'; }, 1800);
+    }
+  };
+  window.addEventListener('beforeunload', function(e){
+    if(pending > 0){
+      e.preventDefault();
+      e.returnValue = '아직 저장이 끝나지 않았습니다. 지금 나가면 방금 입력한 내용이 사라질 수 있습니다.';
+      return e.returnValue;
+    }
+  });
+  // 모바일: 화면을 끄거나 다른 앱으로 전환할 때도 저장이 안 끝났으면 알림
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden' && pending > 0){
+      console.warn('저장이 진행 중인 상태로 화면을 벗어났습니다.');
+    }
+  });
+})();
 
 /* ═══════════════════════════════════
    기본 데이터 초기화
@@ -4962,11 +5052,15 @@ function updateNavUserUI(){
 }
 
 // 탐구공간(런처) 입장 비밀번호 게이트
-function openLauncherGate(){
+async function openLauncherGate(){
   alert('⚠️ 큐비아 회원이 아닌 경우 접근을 차단합니다.');
   const pw = prompt('탐구공간 비밀번호를 입력해주세요');
   if(pw === null) return;
-  if(pw !== 'q1234!'){
+  // 비밀번호 원문은 코드에 두지 않고, 해시(SHA-256)로만 비교한다
+  if(!(window.crypto && crypto.subtle)){ alert('보안 연결(https)에서만 이용할 수 있습니다.'); return; }
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('quvia-lab::launcher::v1' + pw));
+  const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(hex !== 'd1dd65b0d0ab060355fae014dbdf102b2be9341d4f1e00acd313bce8ce09b660'){
     alert('비밀번호가 올바르지 않습니다.');
     return;
   }
@@ -4974,12 +5068,14 @@ function openLauncherGate(){
 }
 
 function doLogout(){
+  const wasAdmin = currentRole === 'admin';
   currentUser=null; currentRole=null;
   updateNavUserUI();
   // 관리자 복귀 버튼 숨김
   const rb=document.getElementById('adminReturnBtn');
   if(rb) rb.style.display='none';
   showPage('main');
+  if(wasAdmin && window._fbAdminSignOut) window._fbAdminSignOut();
 }
 
 /* ═══════════════════════════════════
@@ -5504,11 +5600,17 @@ function doTeacherLogin(){
   }).catch(function(){});
 }
 
-function doAdminLogin(){
+async function doAdminLogin(){
   const id=document.getElementById('adminId').value.trim();
   const pw=document.getElementById('adminPw').value;
-  if(id==='quviamaster'&&pw==='1234'){
-    currentUser={id:'quviamaster',name:'원장'}; currentRole='admin';
+  const errEl=document.getElementById('adminLoginErr');
+  const btn=document.getElementById('adminLoginBtn');
+  errEl.classList.remove('show');
+  if(!window._fbAdminSignIn){ errEl.textContent='초기화 중입니다. 잠시 후 다시 시도해주세요.'; errEl.classList.add('show'); return; }
+  if(btn){ btn.disabled=true; btn.textContent='확인 중…'; }
+  try{
+    await window._fbAdminSignIn(id, pw);
+    currentUser={id:id,name:'원장'}; currentRole='admin';
     updateNavUserUI();
     // 관리자 복귀 버튼 표시
     const rb=document.getElementById('adminReturnBtn');
@@ -5519,8 +5621,12 @@ function doAdminLogin(){
       const navEl=document.querySelector('#page-admin .portal-nav-item[onclick*="curriculum"]');
       switchPortalTab('admin','curriculum',navEl);
     }).catch(function(){});
-  } else {
-    document.getElementById('adminLoginErr').classList.add('show');
+  }catch(err){
+    console.error('admin login error:', err);
+    errEl.textContent='이메일 또는 비밀번호가 올바르지 않습니다.';
+    errEl.classList.add('show');
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='로그인'; }
   }
 }
 

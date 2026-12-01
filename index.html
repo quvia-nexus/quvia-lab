@@ -4832,7 +4832,7 @@ window._fbSetDoc = (k, v) => {
   return setDoc(doc(_db,'quvia',k), {value: v}).catch(e=>{
     console.error('FB write:',e);
     // 권한 오류(관리자 로그인 만료 등)는 조용히 넘기지 않고 한 번 알려준다
-    if(e && e.code === 'permission-denied' && !window._permWarned){
+    if(e && e.code === 'permission-denied' && !window._permWarned && typeof currentRole !== 'undefined' && currentRole === 'admin'){
       window._permWarned = true;
       alert('⚠️ 저장 권한이 없어 클라우드에 저장되지 않았습니다.\n관리자 로그인이 만료되었을 수 있어요. 다시 로그인한 뒤 같은 작업을 한 번 더 해주세요.');
       setTimeout(()=>{ window._permWarned = false; }, 30000);
@@ -9568,7 +9568,7 @@ function fetchSheet(sheetName) {
 function loadFromSheets() {
   fetchSheet('gallery').then(function(gallery) {
     if (gallery && gallery.length) {
-      DB.set('gallery', gallery);
+      DB.setLocalOnly('gallery', gallery); // 방문자 화면 표시용 (클라우드에 쓰지 않음)
       renderHomeGallery();
       renderGallery();
     }
@@ -9601,7 +9601,7 @@ function loadFromSheets() {
       const newFromSheets = news.filter(n => !existingTitles.includes(n.title));
       const merged = [...existing, ...newFromSheets];
       merged.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      DB.set('news', merged);
+      DB.setLocalOnly('news', merged); // 방문자 화면 표시용 (클라우드에 쓰지 않음)
       renderHeroNotice();
       renderNews();
     }
@@ -9621,7 +9621,7 @@ function loadFromSheets() {
           emoji:   w.emoji   || '💻'
         };
       });
-      DB.set('works', normalized);
+      DB.setLocalOnly('works', normalized); // 방문자 화면 표시용 (클라우드에 쓰지 않음)
       renderWorks();
       renderAdminWorks();
     }

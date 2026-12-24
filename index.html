@@ -2993,13 +2993,13 @@ input, textarea, select { font-family: var(--sans); }
 /* ═══════════════════════════════════
    학생 포털 : Q 시티 (3D)
 ═══════════════════════════════════ */
-#page-student, #qdDialog { --night:#141d42; --deck:#202c5e; --deck2:#2b3975; --line:#3d4d90; --ice:#c5d1f5; --cobalt:#3f6dff; --coral:#ff6d4d; --brass:#f0bd55; --qf:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif; font-family:var(--qf); }
-#page-student { background:var(--night); color:#fff; font-size:16px; letter-spacing:-.01em; }
+#page-student, #qdDialog { --night:#e4ebe3; --deck:#f7faf5; --deck2:#d6e2d6; --line:#bccbbd; --ice:#506157; --ink:#22322a; --cobalt:#3a6b55; --brass:#e6c06c; --deep:#2f6149; --qf:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif; font-family:var(--qf); }
+#page-student { background:var(--night); color:var(--ink); font-size:16px; letter-spacing:-.01em; }
 #page-student button, #page-student input, #page-student textarea, #page-student select { font-family:inherit; }
-#page-student :focus-visible, #qdDialog :focus-visible { outline:3px solid var(--brass); outline-offset:3px; }
+#page-student :focus-visible, #qdDialog :focus-visible { outline:3px solid var(--deep); outline-offset:3px; }
 .qd-top { max-width:1240px; margin:0 auto; padding:18px 28px 0; display:flex; align-items:center; gap:16px; min-height:64px; position:relative; z-index:3; }
 .qd-top h1 { font-size:1.35rem; font-weight:700; }
-.qd-top button { border:1px solid var(--line); background:var(--deck); color:#fff; font-size:.95rem; font-weight:600; padding:10px 16px; border-radius:10px; white-space:nowrap; }
+.qd-top button { border:1px solid var(--line); background:var(--deck); color:var(--ink); font-size:.95rem; font-weight:600; padding:10px 16px; border-radius:10px; white-space:nowrap; }
 .qd-top button:hover { background:var(--deck2); }
 .qd-back[hidden] { display:none; }
 .qd-sound { margin-left:auto; }
@@ -3014,12 +3014,12 @@ input, textarea, select { font-family: var(--sans); }
 .qd-rank { margin-top:44px; }
 .qd-rank b { font-size:1.5rem; font-weight:700; display:block; letter-spacing:-.02em; }
 .qd-bar { height:6px; background:var(--deck2); border-radius:3px; margin:12px 0 10px; overflow:hidden; }
-.qd-bar i { display:block; height:100%; width:0; background:var(--brass); border-radius:3px; transition:width 1s cubic-bezier(.2,.8,.2,1); }
+.qd-bar i { display:block; height:100%; width:0; background:var(--cobalt); border-radius:3px; transition:width 1s cubic-bezier(.2,.8,.2,1); }
 .qd-rank span, .qd-tip { color:var(--ice); font-size:1rem; word-break:keep-all; }
 .qd-tip { position:absolute; left:0; bottom:22px; width:300px; font-size:.95rem; line-height:1.6; }
 
 .qd-tiles { display:grid; grid-template-columns:1.7fr 1fr 1fr 1fr 1fr; gap:14px; }
-.qd-tile { position:relative; border:0; background:var(--deck); color:#fff; border-radius:16px; text-align:left; padding:128px 20px 20px; min-height:218px; transition:background .2s; }
+.qd-tile { position:relative; border:0; background:var(--deck); color:var(--ink); border-radius:16px; text-align:left; padding:128px 20px 20px; min-height:218px; transition:background .2s; }
 .qd-tile:hover { background:var(--deck2); }
 .qd-tile img { position:absolute; left:8px; top:-14px; width:146px; height:146px; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
 .qd-tile:hover img { transform:translateY(-8px); }
@@ -3032,36 +3032,36 @@ input, textarea, select { font-family: var(--sans); }
 .qd-sheet + .qd-sheet { margin-top:16px; }
 .qd-sheet h3 { font-weight:700; font-size:1.25rem; margin-bottom:10px; }
 #page-student .form-label { font-size:.95rem; color:var(--ice); letter-spacing:0; }
-#page-student .form-input { font-size:1rem; padding:12px 14px; background:var(--night); border:1px solid var(--line); color:#fff; border-radius:10px; color-scheme:dark; }
-#page-student .form-input::placeholder { color:#94a3d6; }
+#page-student .form-input { font-size:1rem; padding:12px 14px; background:var(--night); border:1px solid var(--line); color:var(--ink); border-radius:10px; color-scheme:light; }
+#page-student .form-input::placeholder { color:#6b7a70; }
 #page-student .form-submit, #page-student .table-action-btn.primary, #page-student .pdf-download-btn { background:var(--cobalt); border:0; color:#fff; border-radius:10px; font-weight:600; font-size:1rem !important; }
 #page-student .table-action-btn { font-size:.95rem !important; padding:10px 16px; border-radius:10px; }
 #page-student #footprintFilterRow button { background:transparent !important; color:var(--ice) !important; border:1px solid var(--line) !important; }
-#page-student #footprintFilterRow button.on { background:#fff !important; color:var(--night) !important; border-color:#fff !important; }
+#page-student #footprintFilterRow button.on { background:var(--cobalt) !important; color:#fff !important; border-color:var(--cobalt) !important; }
 #page-student .card { background:var(--night); border:1px solid var(--line); margin-bottom:16px; }
-#page-student .edu-log-item { background:var(--night); border:0; border-radius:12px; padding:18px 20px; color:#fff; font-size:1rem; }
+#page-student .edu-log-item { background:var(--night); border:0; border-radius:12px; padding:18px 20px; color:var(--ink); font-size:1rem; }
 #page-student .edu-log-item [style*="--ink"] { color:var(--ice) !important; }
-#page-student .edu-log-item span[style*="border-radius:20px"] { background:var(--deck2) !important; color:var(--brass) !important; }
-#page-student .table-action-btn.danger { background:transparent; border:1px solid var(--line); color:#ffab99; }
+#page-student .edu-log-item span[style*="border-radius:20px"] { background:var(--deck2) !important; color:var(--deep) !important; }
+#page-student .table-action-btn.danger { background:transparent; border:1px solid var(--line); color:#a8432d; }
 #page-student #studentFootprintList > div:not(.edu-log-item) { color:var(--ice) !important; border-color:var(--line) !important; font-size:1rem; }
 #page-student #pdfBtnArea > div { background:var(--night) !important; color:var(--ice) !important; } #page-student #pdfBtnArea > div div { color:var(--ice) !important; font-size:1rem !important; }
 .qd-pw { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:16px; }
 .qd-me { display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:center; }
 #page-student .student-avatar { background:none; border-radius:0; width:150px; height:150px; margin:0; } #page-student .student-avatar img { width:150px; }
-#page-student .student-name { font-size:2.1rem; font-weight:800; color:#fff; letter-spacing:-.03em; }
+#page-student .student-name { font-size:2.1rem; font-weight:800; color:var(--ink); letter-spacing:-.03em; }
 #page-student .student-meta { font-size:1.05rem; color:var(--ice); }
-#page-student .level-badge { font-size:1rem; padding:6px 14px; color:var(--night); background:var(--brass); border-radius:8px; font-weight:700; }
-#page-student #studentDreamDisplay { font-size:1.2rem !important; font-style:normal !important; color:#fff !important; border-left:0 !important; padding:0 !important; white-space:pre-line; }
+#page-student .level-badge { font-size:1rem; padding:6px 14px; color:var(--ink); background:var(--brass); border-radius:8px; font-weight:700; }
+#page-student #studentDreamDisplay { font-size:1.2rem !important; font-style:normal !important; color:var(--ink) !important; border-left:0 !important; padding:0 !important; white-space:pre-line; }
 
-.qd-two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:36px 0 22px; }
-.qd-two .qd-tile { min-height:270px; padding:168px 28px 26px; }
-.qd-two .qd-tile img { width:196px; height:196px; left:14px; top:-24px; }
-.qd-two .qd-tile b { font-size:1.6rem; } .qd-two .qd-tile span { font-size:1.05rem; }
-.qd-two .qd-tile em { font-size:5rem; top:26px; right:28px; }
-.qd-add { display:inline-block; background:var(--brass); color:#2b1d00; font-weight:700; font-size:1.05rem; padding:13px 22px; border-radius:10px; }
+.qd-two { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:36px 0 22px; }
+.qd-two .qd-tile { min-height:270px; padding:168px 22px 24px; }
+.qd-two .qd-tile img { width:172px; height:172px; left:8px; top:-12px; }
+.qd-two .qd-tile b { font-size:1.4rem; } .qd-two .qd-tile span { font-size:1rem; }
+.qd-two .qd-tile em { font-size:3.2rem; top:24px; right:20px; }
+.qd-add { display:inline-block; background:var(--brass); color:#33270a; font-weight:700; font-size:1.05rem; padding:13px 22px; border-radius:10px; }
 .qd-addrow { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; color:var(--ice); }
 .qd-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
-.qd-work { border:0; background:var(--deck); color:#fff; text-align:left; padding:0 0 18px; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; transition:background .2s; }
+.qd-work { border:0; background:var(--deck); color:var(--ink); text-align:left; padding:0 0 18px; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; transition:background .2s; }
 .qd-work:hover { background:var(--deck2); }
 .qd-work .pic { height:150px; width:100%; display:flex; align-items:center; justify-content:center; background:var(--deck2); overflow:hidden; }
 .qd-work .pic img { width:100%; height:100%; object-fit:cover; } .qd-work .pic img.i3 { width:140px; height:140px; object-fit:contain; }
@@ -3075,30 +3075,32 @@ input, textarea, select { font-family: var(--sans); }
 #page-student .slam-status-grid { display:grid; grid-template-columns:1fr; gap:10px; margin:0; }
 .qd-stamp { display:grid; grid-template-columns:44px 1fr auto; gap:14px; align-items:center; padding:15px 18px; border-radius:12px; background:var(--night); color:var(--ice); font-size:1rem; }
 .qd-stamp > b { font-weight:800; font-size:1.2rem; }
-.qd-stamp.done { color:#fff; background:var(--deck2); } .qd-stamp.done > b, .qd-stamp.done > span:last-child { color:var(--brass); font-weight:700; }
+.qd-stamp.done { color:var(--ink); background:var(--deck2); } .qd-stamp.done > b, .qd-stamp.done > span:last-child { color:var(--deep); font-weight:700; }
 .qd-stamp strong { font-weight:700; font-size:1.08rem; display:block; } .qd-stamp small { font-size:.95rem; color:var(--ice); white-space:pre-line; }
 
-#qdDialog { margin:auto; border:0; border-radius:18px; padding:0; width:min(680px,calc(100vw - 32px)); max-height:86vh; color:#fff; background:var(--deck,#202c5e); font-size:1rem; }
-#qdDialog::backdrop { background:rgba(8,12,32,.78); }
+#qdDialog { margin:auto; border:0; border-radius:18px; padding:0; width:min(680px,calc(100vw - 32px)); max-height:86vh; color:var(--ink); background:var(--deck); font-size:1rem; }
+#qdDialog::backdrop { background:rgba(34,50,42,.5); }
 .qd-dlg { padding:32px; }
 .qd-dlg h3 { font-weight:800; font-size:1.65rem; line-height:1.3; letter-spacing:-.03em; word-break:keep-all; }
-.qd-dlg h4 { font-size:1.02rem; font-weight:700; margin:22px 0 4px; color:var(--brass); }
+.qd-dlg h4 { font-size:1.02rem; font-weight:700; margin:22px 0 4px; color:var(--deep); }
 .qd-dlg p { white-space:pre-line; line-height:1.75; } .qd-dlg .sub { color:var(--ice); }
 .qd-dlg .shot { width:100%; max-height:320px; object-fit:contain; background:var(--night); border-radius:12px; margin-bottom:20px; }
 .qd-dlg .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
 .qd-dlg .row a, .qd-dlg .row button { border:0; font:600 1rem var(--qf); padding:13px 22px; border-radius:10px; background:var(--cobalt); color:#fff; }
-.qd-dlg .row button { background:var(--deck2); }
-.qd-party { text-align:center; } .qd-party img { width:220px; height:220px; display:block; margin:-14px auto 2px; } .qd-party .row { justify-content:center; } .qd-party .row button { background:var(--brass); color:#2b1d00; }
+.qd-dlg .row button { background:var(--deck2); color:var(--ink); }
+.qd-party { text-align:center; } .qd-party img { width:220px; height:220px; display:block; margin:-14px auto 2px; } .qd-party .row { justify-content:center; } .qd-party .row button { background:var(--brass); color:#33270a; }
 
 @media (max-width:1020px) {
-  .qd-tiles { grid-template-columns:1fr 1fr; row-gap:26px; } .qd-tile:first-child { grid-column:1/-1; }
+  .qd-two { grid-template-columns:1fr 1fr; row-gap:28px; } .qd-two .qd-tile:first-child { grid-column:auto; }
+  .qd-tiles { grid-template-columns:1fr 1fr; row-gap:26px; } .qd-tiles .qd-tile:first-child { grid-column:1/-1; }
   .qd-hero { height:auto; margin-top:0; } .qd-hero canvas { position:relative; right:auto; width:100%; height:400px; }
   .qd-who { position:static; width:auto; } .qd-rank { margin-top:22px; } .qd-tip { position:static; width:auto; padding-bottom:34px; }
 }
 @media (max-width:640px) {
   .qd-top,#page-student .portal-content { padding-left:18px; padding-right:18px; }
-  .qd-hero canvas { height:310px; } .qd-two,.qd-slambig { grid-template-columns:1fr; } .qd-two { row-gap:34px; } .qd-slambig > img { max-width:260px; margin:0 auto; }
+  .qd-hero canvas { height:310px; } .qd-slambig { grid-template-columns:1fr; } .qd-slambig > img { max-width:260px; margin:0 auto; }
   .qd-tile { padding:112px 16px 18px; min-height:190px; } .qd-tile img { width:124px; height:124px; } .qd-sheet { padding:22px 18px; }
+  .qd-two .qd-tile { min-height:220px; padding:124px 14px 18px; } .qd-two .qd-tile img { width:120px; height:120px; left:4px; } .qd-two .qd-tile b { font-size:1.15rem; } .qd-two .qd-tile em { font-size:2.2rem; right:14px; top:18px; }
   .qd-me { grid-template-columns:1fr; gap:6px; }
 }
 @media (prefers-reduced-motion:reduce) { #page-student * { animation:none !important; transition:none !important; } }
@@ -4051,7 +4053,7 @@ input, textarea, select { font-family: var(--sans); }
             <div><label class="form-label" for="pwNew2">새 비밀번호 한 번 더</label><input class="form-input" id="pwNew2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')changeMyPw()"></div>
           </div>
           <button class="table-action-btn primary" id="pwChangeBtn" onclick="changeMyPw()">비밀번호 바꾸기</button>
-          <span id="pwChangeMsg" role="status" style="margin-left:12px;color:var(--brass)"></span>
+          <span id="pwChangeMsg" role="status" style="margin-left:12px;color:var(--deep)"></span>
         </div>
       </div>
 
@@ -8690,7 +8692,7 @@ function qdBack(){
 function qdPaintTop(){
   const tab=_currentStudentTab||'home';
   let title=QD_TITLES[tab]||'학생 포털', back='‹ 처음으로';
-  if(tab==='classlog'&&_qdBox){ title=_qdBox==='report'?'탐구 보고서':'탐구 결과'; back='‹ 탐구 결과물'; }
+  if(tab==='classlog'&&_qdBox){ title=QD_BOXES[_qdBox].name; back='‹ 탐구 결과물'; }
   document.getElementById('qdTitle').textContent=title;
   const b=document.getElementById('qdBackBtn'); b.hidden=tab==='home'; b.textContent=back;
 }
@@ -8712,12 +8714,12 @@ function qdInit3D(){
   const col=(h,k)=>new T.Color(h).convertSRGBToLinear().multiplyScalar(k||1);
   // 스튜디오 조명판을 비춰 금속과 유리 질감을 만든다
   const es=new T.Scene(), panel=(w,h,x,y,z,c,k)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:col(c,k),side:T.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); es.add(m); };
-  es.add(new T.Mesh(new T.SphereGeometry(20,16,16),new T.MeshBasicMaterial({color:col('#2b3a78',.8),side:T.BackSide})));
+  es.add(new T.Mesh(new T.SphereGeometry(20,16,16),new T.MeshBasicMaterial({color:col('#b9c8bb',.8),side:T.BackSide})));
   panel(12,8,0,12,2,'#ffffff',5); panel(5,12,-12,4,5,'#dfe8ff',4); panel(4,10,12,3,-2,'#ffd9b0',3); panel(14,2,0,2,13,'#ffffff',2); panel(22,11,0,10,-12,'#fff1d6',2.6);
   const pm=new T.PMREMGenerator(r), env=pm.fromScene(es,.03).texture;
   const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:col(c),roughness:.32,metalness:.05,envMap:env,envMapIntensity:.75},o));
-  const mat={ white:M('#f1f4ff'), cobalt:M('#1f49f0',{roughness:.42,envMapIntensity:.5}), coral:M('#ff4a26',{roughness:.42,envMapIntensity:.5}), brass:M('#ffbe3d',{metalness:.8,roughness:.26,envMapIntensity:1.15}), navy:M('#1d2a63',{roughness:.6,envMapIntensity:.45}), off:M('#46579c',{roughness:.6,envMapIntensity:.5}), silver:M('#dbe2f2',{metalness:.95,roughness:.2,envMapIntensity:1.1}), pearl:M('#b9a8ff',{metalness:.85,roughness:.18,envMapIntensity:1.3}),
-    lamp:new T.MeshBasicMaterial({color:col('#ffe2a3',1.25)}), ink:M('#141d42',{roughness:.25}) };
+  const mat={ white:M('#f4efe2'), cobalt:M('#4f87a3',{roughness:.5,envMapIntensity:.5}), coral:M('#d9805a',{roughness:.5,envMapIntensity:.5}), brass:M('#e2b04e',{metalness:.35,roughness:.4,envMapIntensity:.7}), navy:M('#7fa389',{roughness:.7,envMapIntensity:.45}), off:M('#b4c7b5',{roughness:.7,envMapIntensity:.5}), silver:M('#cfd6d2',{metalness:.6,roughness:.32}), pearl:M('#a893c9',{metalness:.3,roughness:.35}),
+    lamp:new T.MeshBasicMaterial({color:col('#fff3cf')}) };
   const add=(g,geo,m,x,y,z)=>{ const o=new T.Mesh(geo,m); o.position.set(x||0,y||0,z||0); o.castShadow=o.receiveShadow=true; g.add(o); return o; };
   // 모서리를 둥글린 상자 (w 가로, h 높이, d 깊이)
   const box=(w,h,d,rad,b)=>{ b=b==null?.035:b; rad=Math.min(rad||.08,w/2-b-.001,d/2-b-.001); const x=w/2-b,y=d/2-b,s=new T.Shape();
@@ -8737,7 +8739,7 @@ function qdInit3D(){
     presentation:g=>{ add(g,box(2.1,.14,1.2,.18),mat.navy,0,-.07); [[.6,mat.white],[1.05,mat.coral],[.8,mat.cobalt],[1.6,mat.brass]].forEach(([h,m],i)=>add(g,box(.36,h,.36,.06),m,-.72+i*.48,h/2)); },
     aiProject:g=>{ add(g,box(1.6,.22,1.6,.18),mat.navy); add(g,box(1.0,.2,1.0,.14),mat.brass,0,.2); add(g,new T.SphereGeometry(.34,48,32),mat.pearl,0,.52); for(let i=0;i<4;i++) for(let k=0;k<4;k++){ const p=-.48+i*.32; add(g,box(k<2?.13:.34,.08,k<2?.34:.13,.03,.015),mat.silver,k<2?p:(k===2?-.9:.9),0,k<2?(k?-.9:.9):p); } }
   };
-  const light=s=>{ const d=new T.DirectionalLight('#ffffff',1.55); d.position.set(-4,8,5); d.castShadow=true; d.shadow.mapSize.set(1024,1024); d.shadow.radius=5; d.shadow.bias=-.0006; d.shadow.normalBias=.02; const c=d.shadow.camera; c.left=c.bottom=-5; c.right=c.top=5; c.far=24; s.add(d); };
+  const light=s=>{ const d=new T.DirectionalLight('#fff8ea',1.35); d.position.set(-4,8,5); d.castShadow=true; d.shadow.mapSize.set(1024,1024); d.shadow.radius=5; d.shadow.bias=-.0006; d.shadow.normalBias=.02; const c=d.shadow.camera; c.left=c.bottom=-5; c.right=c.top=5; c.far=24; s.add(d); };
   const cache={};
   function icon(name,slam){
     const key=name+(slam?slam.map(Number).join(''):''); if(cache[key]) return cache[key];
@@ -8765,7 +8767,7 @@ function qdInit3D(){
       if(w.type==='presentation') m=add(g,new T.CylinderGeometry(W/2,W/2,h,36),mat.coral,0,h/2);
       else if(w.type==='aiProject'){ m=add(g,new T.CylinderGeometry(W/2+.03,W/2+.03,h,6),mat.brass,0,h/2); }
       else m=add(g,box(W,h,W,.05,.025),w.type==='report'?mat.white:mat.cobalt,0,h/2);
-      for(let y=.2;y<h-.12;y+=.2){ const q=w.type==='presentation'||w.type==='aiProject'?new T.CylinderGeometry(W/2+(w.type==='aiProject'?.034:.004),W/2+(w.type==='aiProject'?.034:.004),.035,w.type==='aiProject'?6:36,1,true):new T.BoxGeometry(W+.006,.035,W*.62); const l=new T.Mesh(q,w.type==='report'?mat.off:mat.lamp); l.position.y=y; g.add(l); }
+      for(let y=.2;y<h-.12;y+=.2){ const q=w.type==='presentation'||w.type==='aiProject'?new T.CylinderGeometry(W/2+(w.type==='aiProject'?.034:.004),W/2+(w.type==='aiProject'?.034:.004),.035,w.type==='aiProject'?6:36,1,true):new T.BoxGeometry(W+.006,.035,W*.62); const l=new T.Mesh(q,w.type==='report'?mat.navy:mat.lamp); l.position.y=y; g.add(l); }
       g.traverse(o=>{ o.userData.i=wi; }); root.add(g); blds.push(g);
     });
     slots.forEach(([R,a],i)=>{ if(!tops[i]) add(root,new T.CylinderGeometry(.13,.13,.03,24),mat.off,Math.cos(a*D)*R,.03,-Math.sin(a*D)*R); });
@@ -8821,7 +8823,7 @@ function qdRenderHome(msg){
       <p class="qd-tip" id="qdSay" aria-live="polite">${msg||(!ok?'작품을 불러오고 있습니다.':n?'작품 하나가 건물 하나입니다. 건물을 누르면 작품이 열리고, 과정과 배운 점을 자세히 쓸수록 높아집니다.':'첫 작품을 올리면 이곳에 첫 건물이 세워집니다.')}</p>
     </section>
     <div class="qd-tiles">
-      ${tile('classlog',0,qdImg('works'),'탐구 결과물','탐구 보고서와 탐구 결과',ok?`<em>${n}<small>개</small></em>`:'')}
+      ${tile('classlog',0,qdImg('works'),'탐구 결과물','보고서, 프로젝트, 발표자료',ok?`<em>${n}<small>개</small></em>`:'')}
       ${tile('info',1,qdImg('id'),'내 정보',qdEsc(s.level||'LV.1 Sense'))}
       ${tile('footprint',2,qdImg('steps'),'탐구발자국',fp?`기록 ${fp}개`:'첫 기록 남기기')}
       ${tile('slam',3,qdImg('q',slam),'Q-Grand Slam',got===5?'Q 완성':`5개 중 ${got}개 달성`)}
@@ -8869,26 +8871,30 @@ function qdShow(i){
     ${sec('작품 설명',w.description)}${sec('만든 과정',w.process)}${sec('배운 점',w.learnings)}${sec('사용한 기술',Array.isArray(w.techStack)?w.techStack.join(', '):w.techStack)}
     <div class="row">${links}<button onclick="qdCloseDialog()">닫기</button></div></div>`);
 }
-function qdOpenBox(b){ _qdBox=b; qdSound.open(b==='report'?0:2); qdRenderWorks(); window.scrollTo(0,0); }
+function qdOpenBox(b){ _qdBox=b; qdSound.open(Object.keys(QD_BOXES).indexOf(b)); qdRenderWorks(); window.scrollTo(0,0); }
 function qdRenderWorks(){
   const el=document.getElementById('studentArchiveWorks'); if(!el||!currentUser) return;
   qdPaintTop();
   if(_qdWorksOf!==currentUser.id){ el.innerHTML='<div class="qd-empty">작품을 불러오고 있습니다.</div>'; return; }
   const add=`<a class="qd-add" href="${qdEsc(qdArchiveUrl())}" target="_blank" rel="noopener">새 작품 올리기</a>`;
-  const isRep=w=>w.type==='report';
   if(!_qdBox){
-    const r=_qdWorks.filter(isRep).length, o=_qdWorks.length-r;
-    el.innerHTML=`<div class="qd-two">
-        <button class="qd-tile" onclick="qdOpenBox('report')">${qdImg('report')}<b>탐구 보고서</b><span>조사하고 실험해 정리한 글</span><em>${r}<small>개</small></em></button>
-        <button class="qd-tile" onclick="qdOpenBox('result')">${qdImg('program')}<b>탐구 결과</b><span>직접 만든 프로그램, 발표자료, AI 작품</span><em>${o}<small>개</small></em></button>
+    el.innerHTML=`<div class="qd-two">${Object.entries(QD_BOXES).map(([k,b])=>`
+        <button class="qd-tile" onclick="qdOpenBox('${k}')">${qdImg(b.icon)}<b>${b.name}</b><span>${b.line}</span><em>${_qdWorks.filter(b.has).length}<small>개</small></em></button>`).join('')}
       </div><div class="qd-addrow">${add}<span>작품을 올린 뒤 이 화면에 다시 들어오면 새 건물이 세워집니다.</span></div>`;
   } else {
-    const items=_qdWorks.map((w,i)=>[w,i]).filter(([w])=>_qdBox==='report'?isRep(w):!isRep(w));
+    const items=_qdWorks.map((w,i)=>[w,i]).filter(([w])=>QD_BOXES[_qdBox].has(w));
     el.innerHTML=items.length?`<div class="qd-list">${items.map(([w,i])=>`<button class="qd-work" onclick="qdShow(${i})"><div class="pic">${qdUrl(w.thumbnailUrl)?`<img src="${qdEsc(w.thumbnailUrl)}" alt="" loading="lazy" onerror="this.remove()">`:qdImg(qdTypeIcon(w.type),null,'i3')}</div><b>${qdEsc(w.title||'무제')}</b><small>${qdEsc([TYPE_LABEL_KR[w.type]||w.type,w.date].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`
-      :`<div class="qd-empty">아직 ${_qdBox==='report'?'탐구 보고서가':'탐구 결과가'} 없습니다. 첫 작품을 올려 보세요.<br>${add}</div>`;
+      :`<div class="qd-empty">아직 ${QD_BOXES[_qdBox].none} 없습니다. 첫 작품을 올려 보세요.<br>${add}</div>`;
   }
   qdPaint3D(el);
 }
+// 탐구 결과물 안의 네 칸. '탐구 결과'는 보고서를 뺀 모든 작품을 모아 보여준다
+const QD_BOXES={
+  report:{name:'탐구 보고서',line:'조사하고 실험해 정리한 글',icon:'report',none:'탐구 보고서가',has:w=>w.type==='report'},
+  result:{name:'탐구 결과',line:'보고서를 뺀 모든 작품',icon:'works',none:'탐구 결과가',has:w=>w.type!=='report'},
+  program:{name:'프로젝트',line:'직접 만든 프로그램과 작품',icon:'program',none:'프로젝트가',has:w=>qdTypeIcon(w.type)==='program'},
+  presentation:{name:'발표자료',line:'내용을 정리해 발표한 자료',icon:'presentation',none:'발표자료가',has:w=>w.type==='presentation'}
+};
 function renderStudentArchiveWorks(){ qdRenderWorks(); return qdLoadWorks(); }
 
 /* 글꼴도 학생 포털에 들어왔을 때만 불러온다 */

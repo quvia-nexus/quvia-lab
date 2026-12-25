@@ -1441,6 +1441,8 @@ input, textarea, select { font-family: var(--sans); }
   border-bottom-color: var(--g2);
 }
 
+.planet-link { background: none; border-width: 0 0 2px; font-family: inherit; color: var(--g1); font-weight: 700; }
+
 .portal-content { padding: 2rem 5%; }
 .portal-tab { display: none; }
 .portal-tab.active { display: block; }
@@ -3018,6 +3020,15 @@ input, textarea, select { font-family: var(--sans); }
 .qd-rank span, .qd-tip { color:var(--ice); font-size:1rem; word-break:keep-all; }
 .qd-tip { position:absolute; left:0; bottom:22px; width:300px; font-size:.95rem; line-height:1.6; }
 
+.qd-planet { position:relative; display:flex; align-items:center; gap:22px; width:100%; min-height:122px; margin:18px 0 32px; padding:14px 26px 14px 176px; border:0; border-radius:16px; text-align:left; background:#24382f; color:#f6f4ea; font-family:inherit; cursor:pointer; transition:background .2s; }
+.qd-planet:hover { background:#2c463a; }
+.qd-planet:focus-visible { outline:3px solid #d8a63c; outline-offset:3px; }
+.qd-planet img { position:absolute; left:-8px; top:-48px; width:206px; height:206px; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.qd-planet:hover img { transform:translateY(-6px) rotate(-4deg); }
+.qd-planet span { flex:1; } .qd-planet b { display:block; font-size:1.6rem; font-weight:800; letter-spacing:-.03em; }
+.qd-planet i { font-style:normal; color:#cfdacb; font-size:1rem; line-height:1.5; word-break:keep-all; }
+.qd-planet u { text-decoration:none; font-weight:700; color:#24382f; background:#ecc46a; padding:12px 20px; border-radius:10px; white-space:nowrap; }
+@media (max-width:640px){ .qd-planet { flex-wrap:wrap; gap:12px; padding:104px 18px 18px; margin-top:26px; } .qd-planet img { width:166px; height:166px; top:-42px; left:-8px; } .qd-planet span { flex:1 1 100%; } .qd-planet u { width:100%; text-align:center; } }
 .qd-tiles { display:grid; grid-template-columns:1.7fr 1fr 1fr 1fr 1fr; gap:14px; }
 .qd-tile { position:relative; border:0; background:var(--deck); color:var(--ink); border-radius:16px; text-align:left; padding:128px 20px 20px; min-height:218px; transition:background .2s; }
 .qd-tile:hover { background:var(--deck2); }
@@ -4177,6 +4188,7 @@ input, textarea, select { font-family: var(--sans); }
       <div class="portal-nav-item" onclick="switchPortalTab('teacher','consult',this)">상담일지</div>
       <div class="portal-nav-item" onclick="switchPortalTab('teacher','students',this)">학생 현황</div>
       <div class="portal-nav-item" onclick="switchPortalTab('teacher','payslip',this)">💰 급여명세서</div>
+      <button type="button" class="portal-nav-item planet-link" onclick="openPlanet('teacher')">큐비아성 교사용 ↗</button>
     </div>
     <div class="portal-content">
       <div id="teacher-tab-notice" class="portal-tab active">
@@ -4254,6 +4266,7 @@ input, textarea, select { font-family: var(--sans); }
       <div class="portal-nav-item" onclick="switchPortalTab('admin','logs',this)">교육/상담일지</div>
       <div class="portal-nav-item" onclick="switchPortalTab('admin','payroll',this)">💰 급여명세서</div>
       <div class="portal-nav-item" onclick="switchPortalTab('admin','passwords',this)">🔐 비밀번호 관리</div>
+      <button type="button" class="portal-nav-item planet-link" onclick="openPlanet('teacher')">큐비아성 교사용 ↗</button>
     </div>
     <div class="portal-content">
 
@@ -8730,6 +8743,7 @@ function qdInit3D(){
     [90,0,270,180].forEach((c,i)=>{ const o=add(g,arc(.72,1.28,(c-37)*D,(c+37)*D,slam[i]?.52:.16),slam[i]?m[i]:mat.off); o.position.y=0; });
     const t=add(g,box(1.05,slam[4]?.62:.24,.42,.2),slam[4]?mat.pearl:mat.off,1.0,slam[4]?.3:.12,1.0); t.rotation.y=-Math.PI/4; };
   const icons={
+    planet:g=>{ add(g,new T.SphereGeometry(.92,56,40),mat.navy,0,0,0); [[.35,.72,.5,.3],[-.5,.55,.55,.24],[.05,-.45,.82,.34],[.66,.1,.62,.2]].forEach(([x,y,z,k])=>{ const o=add(g,new T.SphereGeometry(k,32,24),mat.coral,x*.86,y*.86,z*.86); o.scale.set(1,1,1); }); const ring=add(g,new T.TorusGeometry(1.42,.1,20,90,Math.PI*1.72),mat.brass); ring.rotation.set(Math.PI/2-.32,.12,.9); add(g,box(.3,.62,.3,.06),mat.white,-.18,1.1,.12); add(g,new T.ConeGeometry(.24,.32,32),mat.cobalt,-.18,1.56,.12); add(g,box(.24,.36,.24,.05),mat.cobalt,.24,1.02,.1); },
     works:g=>{ add(g,box(2.3,.16,1.7,.2),mat.navy,0,-.08); add(g,box(.56,1.0,.56),mat.white,-.68,.5,.2); add(g,box(.56,1.7,.56),mat.cobalt,0,.85,-.2); add(g,new T.CylinderGeometry(.3,.3,.75,40),mat.coral,.68,.375,.3); add(g,new T.SphereGeometry(.22,32,24),mat.brass,-.68,1.22,.2); },
     id:g=>{ const c=new T.Group(); add(c,box(2.1,.13,1.4,.2),mat.white); add(c,new T.CylinderGeometry(.34,.34,.1,48),mat.cobalt,-.52,.09,-.02); add(c,new T.SphereGeometry(.17,24,16),mat.brass,-.52,.2,-.02); add(c,box(.8,.07,.16,.07,.02),mat.navy,.42,.09,-.24); add(c,box(.58,.07,.13,.06,.02),mat.off,.31,.09,.06); add(c,box(2.1,.15,.2,.06),mat.coral,0,.01,.6); c.rotation.x=.75; g.add(c); },
     steps:g=>{ [mat.off,mat.cobalt,mat.white,mat.coral].forEach((m,i)=>add(g,box(.58,.32+i*.4,1.0,.1),m,-.93+i*.62,(.32+i*.4)/2)); add(g,new T.SphereGeometry(.25,40,28),mat.brass,.93,1.77,0); },
@@ -8810,6 +8824,15 @@ async function qdCity(){
 }
 function qdTypeIcon(t){ return ['report','presentation','aiProject'].includes(t)?t:'program'; }
 
+/* 큐비아성 열기. 파일은 planet 폴더에 잠긴 채로 있고, 학생이면 누구의 진도인지 이 창에서만 넘겨준다 */
+function openPlanet(kind){
+  try{
+    if(kind==='student'&&currentUser&&currentRole==='student') sessionStorage.setItem('quvia-who',JSON.stringify({id:currentUser.id,name:currentUser.name}));
+    else sessionStorage.removeItem('quvia-who');
+  }catch(e){}
+  const url=kind==='teacher'?'planet/teacher.html':'planet/';
+  if(!window.open(url,'_blank')) location.href=url;
+}
 function qdRenderHome(msg){
   const el=document.getElementById('student-tab-home'); if(!el||!currentUser) return;
   if(_q3) _q3.closeCity();
@@ -8822,6 +8845,7 @@ function qdRenderHome(msg){
         ${ok?`<div class="qd-rank"><b>${QD_RANKS[ri][1]}</b><div class="qd-bar"><i id="qdFill"></i></div><span>${next?`${next[1]}까지 작품 ${next[0]-n}개`:'가장 높은 칭호입니다'}</span></div>`:''}</div>
       <p class="qd-tip" id="qdSay" aria-live="polite">${msg||(!ok?'작품을 불러오고 있습니다.':n?'작품 하나가 건물 하나입니다. 건물을 누르면 작품이 열리고, 과정과 배운 점을 자세히 쓸수록 높아집니다.':'첫 작품을 올리면 이곳에 첫 건물이 세워집니다.')}</p>
     </section>
+    <button class="qd-planet" onclick="openPlanet('student')">${qdImg('planet')}<span><b>큐비아성</b><i>나의 별을 완성하는 탐험. 수업을 마칠 때마다 길과 건물이 생깁니다.</i></span><u>탐험하러 가기</u></button>
     <div class="qd-tiles">
       ${tile('classlog',0,qdImg('works'),'탐구 결과물','보고서, 프로젝트, 발표자료',ok?`<em>${n}<small>개</small></em>`:'')}
       ${tile('info',1,qdImg('id'),'내 정보',qdEsc(s.level||'LV.1 Sense'))}

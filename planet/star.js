@@ -2,7 +2,7 @@
 (() => {
 /* ───────── 3D 세계 (지구 발사장 + 큐비아 행성) ───────── */
 const LOOKS = {
-    suit: [['숲', '#4f7f68'], ['모래', '#c9a467'], ['노을', '#c4694a'], ['돌', '#7f8a86'], ['자두', '#7d5872'], ['하늘', '#5f9cc4'], ['산호', '#e2857a', 'f5'], ['레몬', '#e3c94f', 'c1'], ['눈', '#dfe7e6', 'c2'], ['용암', '#a8362a', 'c4'], ['밤하늘', '#2f3f6b', 'f10'], ['황금', '#d9a520', 'c6'], ['바다', '#1f5fb4']],
+    suit: [['숲', '#4f7f68'], ['모래', '#c9a467'], ['노을', '#c4694a'], ['돌', '#7f8a86'], ['자두', '#7d5872'], ['하늘', '#5f9cc4'], ['산호', '#e2857a', 'f5'], ['레몬', '#e3c94f', 'c1'], ['눈', '#dfe7e6', 'c2'], ['용암', '#a8362a', 'c4'], ['밤하늘', '#2f3f6b', 'f10'], ['황금', '#d9a520', 'c6'], ['바다', '#3d6da8']],
     pat: [['민무늬', ''], ['줄무늬', 'stripe'], ['두 가지 색', 'two'], ['별자리', 'star', 'f10'], ['회로', 'chip', 'c1']],
     helmet: [['둥근 헬멧', 'round'], ['각진 헬멧', 'cut'], ['안테나', 'ant'], ['고양이 귀', 'cat'], ['새싹', 'leaf', 'f1'], ['잠수부', 'dive', 'c2'], ['공룡 뿔', 'dino', 'c3'], ['왕관', 'crown', 'c6']],
     gear: [['탐사 배낭', 'pack'], ['추진기', 'jet'], ['깃발', 'flag'], ['책가방', 'bag'], ['나비 날개', 'wing', 'f7'], ['풍선', 'ball', 'c2'], ['태엽', 'key', 'c3'], ['망토', 'cape', 'c5']],
@@ -118,47 +118,8 @@ window.QuviaPlanet = () => {
   const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
   function tagMat(name, emb) { return new THREE.MeshBasicMaterial({ map: canvasTex(320, 144, x => { x.fillStyle = '#fffdf3'; x.fillRect(0, 0, 320, 144); x.fillStyle = '#e6c06c'; x.fillRect(0, 0, 320, 16); x.fillStyle = '#26332d'; const n = [...name].slice(0, 5).join(''); if (emb) { x.fillStyle = '#a8492d'; icon(x, emb, n ? 52 : 160, 82, n ? 32 : 46); x.fillStyle = '#26332d'; } if (n) { const w = emb ? 210 : 290; let z = 84; x.textAlign = 'center'; x.textBaseline = 'middle'; do { x.font = `800 ${z}px Pretendard,"Malgun Gothic",sans-serif`; z -= 4; } while (x.measureText(n).width > w && z > 24); x.fillText(n, emb ? 200 : 160, 86); } }) }); }
 
-  function explorer(lk) {
-    const look = Object.assign({}, LOOK0, lk), pk = k => (LOOK[k][look[k]] || LOOK[k][0])[1];
-    const g = new THREE.Group(), s = pk('suit'), d = '#' + C(s).multiplyScalar(.72).getHexString(), w = '#eef0e6', k = '#26332d', gd = '#e6c06c', moves = [];
-    const h = pk('helmet'), e = pk('gear'), pt = pk('pat'), pale = C(s).getHSL({}).l > .75, s2 = pt === 'two' ? (pale ? '#c4694a' : '#efe6cc') : s;
-    const body = [part(cyl(.17, .21, .42, 14), s, 0, .62), part(cyl(.213, .213, .06, 14), k, 0, .46), part(box(.09, .06, .03), gd, 0, .46, .2), part(cyl(.12, .15, .07, 14), w, 0, .85)];
-    if (pt === 'stripe') for (const [y, r] of [[.54, .207], [.65, .196], [.76, .185]]) body.push(part(cyl(r, r, .035, 14), pale ? '#c4694a' : '#f3ead0', 0, y));
-    if (pt === 'star') { const S = [[-.5, .56], [-.15, .7], [.35, .6], [.75, .74], [2.4, .72], [2.9, .58], [3.5, .7], [3.9, .56], [-1.2, .74], [1.5, .56]]; S.forEach(([a, y], i) => body.push(part(new THREE.OctahedronGeometry(i % 3 ? .017 : .026, 0), pale ? '#2f3f6b' : '#ffe9a8', Math.sin(a) * .205, y, Math.cos(a) * .205))); }
-    if (pt === 'chip') { const c = pale ? '#2f8f5b' : '#9ff0c8'; for (const a of [-1.05, -.7, .7, 1.05, 2.3, 2.75, 3.5, 3.95]) { const z = Math.abs(a) % .7 < .2, y = z ? .6 : .68; body.push(part(box(.014, .17, .014), c, Math.sin(a) * .2, y, Math.cos(a) * .2, 0, a), part(box(.05, .014, .014), c, Math.sin(a + .1) * .2, y + .085, Math.cos(a + .1) * .2, 0, a), part(ico(.018, 0), c, Math.sin(a + .22) * .2, y + .085, Math.cos(a + .22) * .2)); } }
-    const tag = look.name || look.emb; if (tag) body.push(part(box(.27, .13, .03), '#d9cfae', 0, .69, .195)); else body.push(part(box(.15, .1, .05), w, 0, .69, .185), part(box(.05, .03, .02), gd, -.03, .7, .212));
-    const H = [], shell = h === 'dive' ? '#d1a552' : h === 'dino' ? s : w;
-    if (h === 'cut') H.push(part(new THREE.DodecahedronGeometry(.235, 0), shell, 0, 1.06)); else H.push(part(sph(h === 'dive' ? .235 : .215, 18, 12), shell, 0, 1.06));
-    H.push(part(sph(.2, 20, 12), '#2a3b36', 0, 1.065, .075, 0, 0, 0, .9, .7, .92), part(box(.09, .025, .01), '#b9d2c4', -.05, 1.15, .235, -.45));
-    for (const x of [-.065, .065]) H.push(part(sph(.024, 8, 6), '#fdf3cf', x, 1.06, .252, 0, 0, 0, 1, 1.45, .5));
-    if (h !== 'dive') H.push(part(cyl(.055, .055, .45, 10), s, 0, 1.06, 0, 0, 0, Math.PI / 2));
-    if (h === 'ant') H.push(part(cyl(.012, .012, .2, 6), k, .12, 1.32, 0, 0, 0, -.2), part(sph(.035, 8, 6), gd, .14, 1.43));
-    if (h === 'round') H.push(part(box(.05, .05, .3), s, 0, 1.265, -.02));
-    if (h === 'cat') for (const x of [-1, 1]) H.push(part(cone(.085, .17, 4), s, x * .125, 1.28, 0, 0, .785, -x * .3), part(cone(.05, .11, 4), '#f0b8a8', x * .122, 1.27, .04, .1, .785, -x * .3));
-    if (h === 'leaf') H.push(part(cyl(.014, .018, .16, 6), '#5d8a4c', 0, 1.34), part(sph(.1, 10, 6), '#7dbb5e', .1, 1.44, 0, 0, 0, .5, 1, .28, .6), part(sph(.1, 10, 6), '#93cc70', -.1, 1.43, 0, 0, 0, -.5, 1, .28, .6));
-    if (h === 'dive') { H.push(part(tor(.19, .032, 8, 22), '#a87c30', 0, 1.065, .15), part(cyl(.13, .17, .06, 14), '#a87c30', 0, .875)); for (const x of [-1, 1]) H.push(part(cyl(.075, .075, .05, 12), '#a87c30', x * .225, 1.08, 0, 0, 0, Math.PI / 2), part(cyl(.05, .05, .06, 12), '#2a3b36', x * .228, 1.08, 0, 0, 0, Math.PI / 2)); for (let i = 0; i < 8; i++) H.push(part(sph(.014, 6, 4), '#f2dc9a', Math.cos(i * .785) * .19, 1.065 + Math.sin(i * .785) * .19, .182)); H.push(part(tor(.05, .014, 6, 12), '#a87c30', 0, 1.33, 0)); }
-    if (h === 'dino') { for (let i = 0; i < 5; i++) { const a = -.35 + i * .5; H.push(part(cone(.055 - i * .004, .13, 4), '#f0cf73', 0, 1.06 + Math.cos(a) * .255, -Math.sin(a) * .255, -a, .785)); } for (const x of [-1, 1]) H.push(part(cone(.04, .15, 8), '#f6efd9', x * .13, 1.27, .1, .35, 0, -x * .35)); }
-    if (h === 'crown') { H.push(part(cyl(.15, .135, .07, 16), '#f0bf3a', 0, 1.275)); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; H.push(part(cone(.04, .11, 5), '#f0bf3a', Math.sin(a) * .13, 1.35, Math.cos(a) * .13), part(sph(.018, 6, 5), i % 2 ? '#c4493a' : '#3f8fb0', Math.sin(a) * .13, 1.41, Math.cos(a) * .13)); } }
-    const E = [], sub = (list, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); q.add(mesh(list)); g.add(q); return q; };
-    if (e === 'pack') E.push(part(box(.3, .34, .15), d, 0, .68, -.24), part(box(.2, .12, .05), w, 0, .6, -.33), part(cyl(.055, .055, .32, 8), gd, 0, .89, -.24, 0, 0, Math.PI / 2));
-    if (e === 'jet') E.push(part(cyl(.075, .085, .36, 10), w, -.09, .68, -.25), part(cyl(.075, .085, .36, 10), w, .09, .68, -.25), part(cone(.075, .1, 10), s, -.09, .91, -.25), part(cone(.075, .1, 10), s, .09, .91, -.25), part(cyl(.05, .07, .07, 8), k, -.09, .47, -.25), part(cyl(.05, .07, .07, 8), k, .09, .47, -.25));
-    if (e === 'flag') E.push(part(box(.24, .26, .12), d, 0, .68, -.22), part(cyl(.012, .012, .95, 6), k, .1, 1.15, -.24), part(box(.3, .19, .012), gd, -.06, 1.5, -.24));
-    if (e === 'bag') E.push(part(box(.34, .36, .16), '#b4532f', 0, .68, -.25), part(box(.35, .17, .175), '#cf6b42', 0, .79, -.25), part(box(.05, .1, .02), gd, 0, .7, -.345), part(cyl(.022, .022, .26, 6), '#f0cf73', .1, .95, -.24, 0, 0, -.12), part(cone(.022, .05, 6), k, .116, 1.1, -.24, 0, 0, -.12), part(box(.04, .22, .02), '#5f9cc4', -.09, .95, -.24));
-    if (e === 'ball') { E.push(part(box(.14, .12, .06), d, 0, .68, -.2)); const q = sub([['#c4493a', -.2, 1.02, 0], ['#f0bf3a', .16, 1.12, -.06], ['#5f9cc4', 0, 1.3, .06]].flatMap(([c, x, y, z]) => [part(sph(.16, 12, 10), c, x, y, z, 0, 0, 0, 1, 1.15, 1), part(cone(.03, .05, 6), c, x, y - .2, z), part(cyl(.004, .004, Math.hypot(x, y - .2), 4), '#f6efd9', x / 2, (y - .2) / 2, z / 2, 0, 0, -Math.atan2(x, y - .2))]), 0, .72, -.24); moves.push((t, a) => { q.rotation.z = Math.sin(t * 1.3) * .07; q.rotation.x = -.05 - a * .3; }); }
-    if (e === 'key') { E.push(part(cyl(.06, .06, .05, 10), k, 0, .7, -.2, Math.PI / 2)); const q = sub([part(cyl(.02, .02, .16, 8), '#d1a552', 0, 0, -.08, Math.PI / 2), part(tor(.075, .024, 6, 16), '#d1a552', -.095, 0, -.17), part(tor(.075, .024, 6, 16), '#d1a552', .095, 0, -.17), part(sph(.035, 8, 6), '#d1a552', 0, 0, -.17)], 0, .7, -.2); moves.push((t, a, u) => { q.rotation.z += (.012 + a * .09); }); }
-    if (e === 'cape') { const c = pale ? '#a8362a' : '#c4493a', q = sub([0, 1, 2, 3, 4].map(i => part(box(.3 + i * .045, .145, .018), i === 4 ? gd : c, 0, -.06 - i * .125, -.02 - i * .022, .16)), 0, .86, -.17); E.push(part(tor(.155, .025, 6, 16), c, 0, .85, 0, Math.PI / 2)); moves.push((t, a) => { q.rotation.x = .06 + a * .5 + Math.sin(t * (3 + a * 6)) * (.03 + a * .06); }); }
-    if (e === 'wing') { E.push(part(box(.08, .26, .05), k, 0, .7, -.19)); const W = [-1, 1].map(x => sub([part(sph(.25, 12, 8), '#e98f4e', x * .24, .14, 0, 0, 0, x * .5, 1.05, .78, .06), part(sph(.14, 10, 6), '#f6d878', x * .25, .15, -.004, 0, 0, x * .5, 1.05, .78, .13), part(sph(.17, 12, 8), '#d2603f', x * .19, -.14, 0, 0, 0, -x * .5, 1, .8, .06), part(sph(.07, 8, 6), '#8fd0e8', x * .2, -.14, -.004, 0, 0, 0, 1, 1, .2)], x * .02, .74, -.21)); moves.push((t, a) => { const r = Math.sin(t * (3 + a * 9)) * .45 + .25; W[0].rotation.y = -r; W[1].rotation.y = r; }); }
-    g.add(mesh([...body, ...H, ...E]));
-    if (tag) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.25, .1125), tagMat(look.name, pk('emb'))); m.position.set(0, .69, .2115); g.add(m); }
-    const limb = (geoms, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); p.add(mesh(geoms)); g.add(p); return p; };
-    const band = (r, y) => pt === 'stripe' ? [part(cyl(r, r, .03, 10), pale ? '#c4694a' : '#f3ead0', 0, y)] : [];
-    const arm = x => limb([part(cyl(.062, .055, .34, 10), s2, 0, -.15), ...band(.065, -.12), ...band(.062, -.22), part(sph(.068, 10, 8), w, 0, -.34)], x, .79);
-    const leg = x => limb([part(cyl(.08, .075, .34, 10), pt === 'two' ? s2 : d, 0, -.15), ...band(.084, -.14), part(box(.14, .1, .22), k, 0, -.35, .03)], x, .42);
-    g.userData = { al: arm(-.235), ar: arm(.235), ll: leg(-.095), lr: leg(.095), moves };
-    g.userData.al.rotation.z = -.16; g.userData.ar.rotation.z = .16;
-    return g;
-  }
-  function animEx(g, t, walk) { const u = g.userData, f = walk > 1 ? 13 : 9, s = Math.sin(t * f) * (walk > 1 ? 1 : .75) * Math.min(1, walk), b = Math.sin(t * 1.8) * .05 * Math.max(0, 1 - walk); u.ll.rotation.x = s; u.lr.rotation.x = -s; u.al.rotation.x = -s * .8 + b; u.ar.rotation.x = s * .8 - b; u.moves.forEach(m => m(t, Math.min(1, walk))); }
+  const explorer = () => new THREE.Group();
+  /*END*/
 
   /* 함께 다니는 친구 */
   function palOf(kind) {

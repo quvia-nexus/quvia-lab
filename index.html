@@ -8785,7 +8785,7 @@ function qdPaintTop(){
   const wake=()=>{ if(!raf&&S&&at) { last=performance.now(); raf=requestAnimationFrame(loop); } };
   function choose(){ let h=null,b=.02; vis.forEach((v,k)=>{ if(v>b){ b=v; h=k; } }); if(h&&wide.matches){ if(!S) load(); else { place(h); wake(); } } else if(!h&&raf){ cancelAnimationFrame(raf); raf=0; } }
   function load(){ if(loading) return; loading=true; const three=window.THREE?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-    three.then(()=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='planet/star.js?v=1230'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })).then(()=>new Promise(k=>(window.requestIdleCallback||setTimeout)(k,{timeout:1500}))).then(()=>{ cv=document.createElement('canvas'); const x=window.QuviaPlanet(); x.mini(cv); S=x; choose(); }).catch(e=>console.warn('3D 별을 불러오지 못해 그림으로 보여 줍니다.',e)); }
+    three.then(()=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='planet/star.js?v=1234'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })).then(()=>new Promise(k=>(window.requestIdleCallback||setTimeout)(k,{timeout:1500}))).then(()=>{ cv=document.createElement('canvas'); const x=window.QuviaPlanet(); x.mini(cv); S=x; choose(); }).catch(e=>console.warn('3D 별을 불러오지 못해 그림으로 보여 줍니다.',e)); }
   const start=()=>{ if(!window.IntersectionObserver) return; const io=new IntersectionObserver(L=>{ L.forEach(e=>vis.set(e.target,e.isIntersecting?e.intersectionRatio+.03:0)); choose(); },{threshold:[0,.25,.5,.75]}); hosts.forEach(h=>io.observe(h)); };
   if(document.readyState==='complete') start(); else addEventListener('load',start);
   addEventListener('resize',()=>{ size(); choose(); }); document.addEventListener('visibilitychange',wake);
@@ -8915,7 +8915,7 @@ function openPlanetBoard(who){
   const go=()=>window.QBoard.mount(box);
   if(window.QBoard) return go();
   box.innerHTML='<p style="padding:24px">기록을 불러오고 있습니다</p>';
-  const s=document.createElement('script'); s.src='planet/board.js?v=1230'; s.onload=go;
+  const s=document.createElement('script'); s.src='planet/board.js?v=1234'; s.onload=go;
   s.onerror=()=>{ s.remove(); box.innerHTML='<p style="padding:24px">기록 화면 파일(planet/board.js)을 찾지 못했습니다. planet 폴더를 모두 올렸는지 확인해 주세요.</p>'; };
   document.head.appendChild(s);
 }
@@ -8924,7 +8924,7 @@ function openPlanet(kind){
     if(kind==='student'&&currentUser&&currentRole==='student') sessionStorage.setItem('quvia-who',JSON.stringify({id:currentUser.id,name:currentUser.name}));
     else sessionStorage.removeItem('quvia-who');
   }catch(e){}
-  const url=kind==='teacher'?'planet/teacher.html?v=1230':'planet/?v=1230';
+  const url=kind==='teacher'?'planet/teacher.html?v=1234':'planet/?v=1234';
   if(!window.open(url,'_blank')) location.href=url;
 }
 function qdRenderHome(msg){
@@ -10848,6 +10848,25 @@ function deleteReview(i){
 }
 
 // 팝업 초기화는 doSync 내부에서 처리
+</script>
+<style>
+.pw-see{position:relative;display:block}.pw-see>input{padding-right:72px!important}
+.pw-see>button{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-width:58px;min-height:34px;padding:0 10px;border:0;border-radius:6px;background:#dfe9de;color:#23493a;font:600 14px/1 var(--sans,sans-serif);cursor:pointer}
+.pw-see>button:hover{background:#cfdfce}.pw-see>button:focus-visible{outline:2px solid #2c5b47;outline-offset:2px}
+.pw-see>input::-ms-reveal{display:none}
+</style>
+<script>
+/* 비밀번호 보기: 모든 비밀번호 칸에 단추를 단다. 화면이 바뀌면 다시 가려서 다음 사람에게 보이지 않게 한다 */
+(()=>{
+  const add=i=>{
+    const w=document.createElement('span'),b=document.createElement('button'); w.className='pw-see'; i.before(w); w.append(i,b);
+    b.type='button'; i.autocapitalize='off'; i.spellcheck=false;
+    const set=on=>{ i.type=on?'text':'password'; b.textContent=on?'숨기기':'보기'; b.setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보기'); };
+    b.onmousedown=e=>e.preventDefault(); b.onclick=()=>{ const s=i.selectionStart,on=i.type==='password'; set(on); if(document.activeElement===i) i.setSelectionRange(s,s); };
+    set(false); new IntersectionObserver(()=>{ if(!i.offsetParent) set(false); }).observe(i);
+  };
+  document.querySelectorAll('input[type=password]').forEach(add);
+})();
 </script>
 </body>
 </html>

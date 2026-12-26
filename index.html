@@ -8915,7 +8915,7 @@ function openPlanetBoard(who){
   const go=()=>window.QBoard.mount(box);
   if(window.QBoard) return go();
   box.innerHTML='<p style="padding:24px">기록을 불러오고 있습니다</p>';
-  const s=document.createElement('script'); s.src='planet/board.js?v=1228'; s.onload=go;
+  const s=document.createElement('script'); s.src='planet/board.js?v=1229'; s.onload=go;
   s.onerror=()=>{ s.remove(); box.innerHTML='<p style="padding:24px">기록 화면 파일(planet/board.js)을 찾지 못했습니다. planet 폴더를 모두 올렸는지 확인해 주세요.</p>'; };
   document.head.appendChild(s);
 }
@@ -8924,7 +8924,7 @@ function openPlanet(kind){
     if(kind==='student'&&currentUser&&currentRole==='student') sessionStorage.setItem('quvia-who',JSON.stringify({id:currentUser.id,name:currentUser.name}));
     else sessionStorage.removeItem('quvia-who');
   }catch(e){}
-  const url=kind==='teacher'?'planet/teacher.html?v=1228':'planet/?v=1228';
+  const url=kind==='teacher'?'planet/teacher.html?v=1229':'planet/?v=1229';
   if(!window.open(url,'_blank')) location.href=url;
 }
 function qdRenderHome(msg){

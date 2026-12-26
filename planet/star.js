@@ -6,8 +6,8 @@ const LOOKS = {
     pat: [['민무늬', ''], ['줄무늬', 'stripe'], ['두 가지 색', 'two'], ['별자리', 'star', 'f10'], ['회로', 'chip', 'c1']],
     helmet: [['둥근 헬멧', 'round'], ['각진 헬멧', 'cut'], ['안테나', 'ant'], ['고양이 귀', 'cat'], ['새싹', 'leaf', 'f1'], ['잠수부', 'dive', 'c2'], ['공룡 뿔', 'dino', 'c3'], ['왕관', 'crown', 'c6']],
     gear: [['탐사 배낭', 'pack'], ['추진기', 'jet'], ['깃발', 'flag'], ['책가방', 'bag'], ['나비 날개', 'wing', 'f7'], ['풍선', 'ball', 'c2'], ['태엽', 'key', 'c3'], ['망토', 'cape', 'c5']],
-    pal: [['혼자 가기', ''], ['떠다니는 책', 'book'], ['꼬마 로봇', 'bot'], ['드론', 'drone'], ['별 고양이', 'cat', 'f10'], ['아기 용', 'dragon', 'c6']],
-    foot: [['장화', 'boot'], ['별', 'star'], ['꽃', 'flower', 'f3'], ['0과 1', 'bit', 'c4'], ['무지개', 'rain', 'c5']],
+    pal: [['혼자 가기', ''], ['떠다니는 책', 'book'], ['꼬마 로봇', 'bot'], ['드론', 'drone'], ['별 고양이', 'cat', 'f10'], ['아기 용', 'dragon', 'c6'], ['꼬마 위성', 'sat', 'c4'], ['박사 부엉이', 'owl', 'f13'], ['별 해파리', 'jelly', 'c5']],
+    foot: [['장화', 'boot'], ['별', 'star'], ['꽃', 'flower', 'f3'], ['0과 1', 'bit', 'c4'], ['조약돌', 'rain', 'c5'], ['수정', 'gem', 'c2'], ['톱니바퀴', 'cog', 'c1'], ['고양이 발', 'paw', 'f14']],
     emb: [['없음', ''], ['별', 'star'], ['번개', 'bolt'], ['하트', 'heart'], ['물음표', 'ask'], ['톱니', 'gear']],
   };
 const LOOK0 = { suit: 0, pat: 0, helmet: 0, gear: 0, pal: 0, foot: 0, emb: 0, name: '' };
@@ -116,41 +116,92 @@ window.QuviaPlanet = () => {
     x.restore();
   }
   const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
-  function tagMat(name, emb) { return new THREE.MeshBasicMaterial({ map: canvasTex(320, 144, x => { x.fillStyle = '#fffdf3'; x.fillRect(0, 0, 320, 144); x.fillStyle = '#e6c06c'; x.fillRect(0, 0, 320, 16); x.fillStyle = '#26332d'; const n = [...name].slice(0, 5).join(''); if (emb) { x.fillStyle = '#a8492d'; icon(x, emb, n ? 52 : 160, 82, n ? 32 : 46); x.fillStyle = '#26332d'; } if (n) { const w = emb ? 210 : 290; let z = 84; x.textAlign = 'center'; x.textBaseline = 'middle'; do { x.font = `800 ${z}px Pretendard,"Malgun Gothic",sans-serif`; z -= 4; } while (x.measureText(n).width > w && z > 24); x.fillText(n, emb ? 200 : 160, 86); } }) }); }
+  function tagMat(name, emb) { return new THREE.MeshBasicMaterial({ map: canvasTex(320, 144, x => { x.fillStyle = '#fffdf3'; x.fillRect(0, 0, 320, 144); x.fillStyle = '#e6c06c'; x.fillRect(0, 0, 320, 16); x.fillStyle = '#26332d'; const n = [...name].slice(0, 5).join(''); if (emb) { x.fillStyle = '#a8492d'; const ei = EMBK.indexOf(emb), er = n ? 44 : 56; if (EMBI && ei >= 0) x.drawImage(EMBI, ei * 128, 0, 128, 128, (n ? 52 : 160) - er, 80 - er, er * 2, er * 2); else icon(x, emb, n ? 52 : 160, 82, n ? 32 : 46); x.fillStyle = '#26332d'; } if (n) { const w = emb ? 210 : 290; let z = 84; x.textAlign = 'center'; x.textBaseline = 'middle'; do { x.font = `800 ${z}px Pretendard,"Malgun Gothic",sans-serif`; z -= 4; } while (x.measureText(n).width > w && z > 24); x.fillText(n, emb ? 200 : 160, 86); } }) }); }
 
   const explorer = () => new THREE.Group();
   /*END*/
 
-  /* 함께 다니는 친구 */
-  function palOf(kind) {
-    const g = new THREE.Group(), mv = [], k = '#26332d', w = '#f3f1e4', gd = '#e6c06c', sub = (l, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); q.add(mesh(l)); g.add(q); return q; }, eyes = (y, z, x = .05, r = .02) => [-x, x].map(a => part(sph(r, 8, 6), k, a, y, z));
-    if (kind === 'book') { const L = [-1, 1].map(x => sub([part(box(.24, .025, .3), '#a8492d', x * .12, 0, 0), part(box(.22, .04, .27), w, x * .115, .03, 0), ...[0, 1, 2, 3].map(i => part(box(.15, .004, .014), '#8a9a90', x * .115, .053, -.08 + i * .05))], 0, 0, 0)); mv.push(t => { const r = .3 + Math.sin(t * 3.2) * .28; L[0].rotation.z = -r; L[1].rotation.z = r; g.rotation.x = .55; }); }
-    if (kind === 'bot') { g.add(mesh([part(box(.26, .22, .22), '#5b9a8c', 0, 0), part(box(.2, .13, .02), k, 0, .015, .115), ...[-.05, .05].map(x => part(box(.03, .05, .01), '#9ff0c8', x, .02, .128)), part(box(.05, .1, .1), gd, -.155, -.02), part(box(.05, .1, .1), gd, .155, -.02), part(cyl(.05, .07, .06, 8), k, 0, -.14), part(cyl(.01, .01, .1, 5), k, 0, .16)])); const r = sub([part(box(.34, .012, .05), gd, 0, 0), part(sph(.022, 6, 5), '#c4493a', 0, .02)], 0, .215, 0); mv.push(t => { r.rotation.y = t * 22; }); }
-    if (kind === 'drone') { g.add(mesh([part(box(.2, .07, .26), w, 0, 0), part(box(.14, .05, .12), '#c4694a', 0, .05), part(sph(.045, 10, 8), k, 0, -.03, .13), part(box(.46, .02, .03), k, 0, 0, 0, 0, .785), part(box(.46, .02, .03), k, 0, 0, 0, 0, -.785)])); const R4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => sub([part(box(.2, .008, .024), '#8fb0a4', 0, 0), part(cyl(.015, .015, .04, 6), gd, 0, -.01)], x * .163, .03, z * .163)); mv.push(t => { R4.forEach((r, i) => r.rotation.y = t * (i % 2 ? 26 : -26)); g.rotation.z = Math.sin(t * 1.4) * .1; }); }
-    if (kind === 'cat') { g.add(mesh([part(sph(.13, 12, 10), '#3a4a7a', 0, -.05, -.05, 0, 0, 0, .9, .9, 1.25), part(sph(.115, 12, 10), '#46588f', 0, .07, .12), part(cone(.045, .09, 4), '#46588f', -.065, .175, .11, 0, .785, .15), part(cone(.045, .09, 4), '#46588f', .065, .175, .11, 0, .785, -.15), part(new THREE.OctahedronGeometry(.03, 0), '#ffe08a', 0, .135, .215), ...[-.045, .045].map(x => part(sph(.02, 8, 6), '#ffe9a8', x, .075, .222)), part(sph(.012, 6, 5), '#f0b8a8', 0, .04, .235), ...[[-.07, .06], [.07, .06], [-.07, -.14], [.07, -.14]].map(([x, z]) => part(sph(.035, 8, 6), w, x, -.16, z))])); const q = sub([part(cyl(.018, .025, .2, 6), '#3a4a7a', 0, .09, -.02, -.3), part(new THREE.OctahedronGeometry(.055, 0), '#ffe08a', 0, .21, -.055)], 0, -.02, -.2); mv.push(t => { q.rotation.z = Math.sin(t * 2.4) * .5; }); }
-    if (kind === 'dragon') { g.add(mesh([part(sph(.13, 12, 10), '#5fae72', 0, -.05, 0, 0, 0, 0, .95, 1.05, 1.05), part(sph(.1, 12, 8), '#f0e2a4', 0, -.06, .055, 0, 0, 0, .8, .95, .9), part(sph(.115, 12, 10), '#6fc083', 0, .13, .06), part(sph(.06, 10, 8), '#8ad29a', 0, .1, .155, 0, 0, 0, 1.1, .7, 1), ...eyes(.16, .15, .055, .022), part(cone(.022, .08, 6), '#f6efd9', -.05, .25, .02, -.3), part(cone(.022, .08, 6), '#f6efd9', .05, .25, .02, -.3), part(cone(.06, .28, 7), '#5fae72', 0, -.12, -.2, -1.9), ...[0, 1, 2].map(i => part(cone(.025, .06, 4), '#e98f4e', 0, .13 - i * .09, -.075 - i * .035, -1)), ...[-.06, .06].map(x => part(sph(.04, 8, 6), '#4c9460', x, -.17, .05))])); const L = [-1, 1].map(x => sub([part(cone(.13, .26, 3), '#e98f4e', x * .15, .04, 0, 0, 0, -x * 1.35, 1, 1, .12)], x * .06, .02, -.08)); mv.push(t => { const r = Math.sin(t * 9) * .55; L[0].rotation.z = r; L[1].rotation.z = -r; }); }
-    g.userData.mv = mv; return g;
-  }
-
   /* 발자국 */
-  let FT = null; const RAIN = ['#e2604f', '#ee9a45', '#f0cf4a', '#5cb270', '#4b97cf', '#8b68b8'];
-  function footMats() { if (FT) return FT; const f = (k, c) => new THREE.MeshBasicMaterial({ map: canvasTex(96, 96, x => { x.fillStyle = c; icon(x, k, 48, 48, 38); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); return FT = { boot: [f('boot', 'rgba(38,51,45,.5)')], star: [f('star', '#ffd75e')], flower: [f('flower', '#f29bb0'), f('flower', '#fff3d2')], bit: [f('0', '#1f7a58'), f('1', '#14513b')], rain: RAIN.map(c => f('dot', c)) }; }
   const footGeo = () => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI); return g; };
 
+  /* ───────── 원장님 그림: 로켓, 건물, 친구, 발자국 ───────── */
+  const ART = 'planet/img/b/', SIZE = {"b1": [363, 480], "b2": [468, 399], "d7": [480, 447], "a6": [480, 412], "b3": [466, 399], "b7": [480, 403], "b8": [480, 456], "c6": [366, 480], "d5": [480, 376], "c2": [480, 323], "a7": [372, 480], "d8": [480, 357], "p6": [360, 302], "c4": [480, 438], "b5": [373, 458], "a3": [441, 480], "a1": [480, 459], "p7": [271, 360], "b4": [466, 399], "c8": [480, 404], "d1": [480, 452], "p5": [324, 360], "a5": [480, 407], "a8": [480, 446], "c5": [480, 369], "a2": [480, 415], "d4": [480, 438], "d3": [461, 480], "d2": [480, 304], "c7": [480, 445], "c3": [480, 461], "p1": [360, 264], "b6": [373, 460], "p3": [360, 223], "p4": [335, 360], "d6": [351, 480], "c1": [480, 450], "p8": [341, 360], "a4": [480, 441], "p2": [326, 360]}, TX = {}, IMGS = {};
+  function artImg(n) { return IMGS[n] || (IMGS[n] = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = ART + n + '.webp'; })); }
+  function artMap(m, n, o = {}) { const t = new THREE.Texture(); t.anisotropy = 4; if (o.n) { t.repeat.set(1 / o.n, 1); t.offset.set(o.i / o.n, 0); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } m.map = t; m.visible = false; m.userData.keep = 1; artImg(n).then(im => { if (!im) return; t.image = im; t.needsUpdate = true; m.visible = true; m.needsUpdate = true; }); return m; }
+  const EMBK = ['star', 'bolt', 'heart', 'ask', 'gear']; let EMBI = null;
+  const artReady = 1 ? null : Promise.race([Promise.all([artImg('rkb'), artImg('rkw'), artImg('emb').then(i => EMBI = i)]), new Promise(r => setTimeout(r, 5000))]);
+  let PALM = {};
+  /* 멀리서 볼수록 우주인을 키워 어디 있는지 보이게 하고, 머리 위에 표시를 띄운다. 발밑 화살표는 다음 미션 쪽을 가리킨다 */
+  const bigger = () => 1 + 3.6 * Math.pow(sm(.02, 1, view.z), 1.1); let GD = null, pin = null, arrow = null;
+  function guideStep() {
+    if (!pin) { pin = new THREE.Mesh(cone(.17, .36, 4), new THREE.MeshBasicMaterial({ color: '#d4402a' })); planet.add(pin); const h = new THREE.Shape(); [[0, .62], [.42, 0], [.16, .08], [.16, -.42], [-.16, -.42], [-.16, .08], [-.42, 0]].forEach(([x, y], i) => h[i ? 'lineTo' : 'moveTo'](x, y)); const g = new THREE.ShapeGeometry(h); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI); arrow = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#f2b52e', side: THREE.DoubleSide, transparent: true, opacity: .95, depthTest: false })); arrow.renderOrder = 5; planet.add(arrow); }
+    if (roam.on) ovT = 0; else if (goal.z < .3) ovT = 0; OV += (ovT - OV) * .07; const u = ex.userData.dir, k = bigger(), on = !ex.userData.hide && active === planet; pin.visible = on && view.z > .1 && !roam.fp; if (pin.visible) { pin.position.copy(ex.position).addScaledVector(u, (1.62 + Math.sin(T * 4) * .07) * k); pin.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(POLE, u.clone().negate())); pin.scale.setScalar(k); }
+    const far = GD ? GD.angleTo(u) * R : 0; arrow.visible = !!GD && on && far > 5 && !PL && roam.fk < .3; if (arrow.visible) { let f = flat(GD.clone().sub(u), u); const off2 = Math.abs(Math.acos(clamp(u.y, -1, 1)) - PHI0) * R; if (off2 < 5 && far > 9) { let dp = progressOf(GD) - progressOf(u); dp -= Math.round(dp); f = flat(ring(progressOf(u) + Math.sign(dp) * .03).sub(u), u); } arrow.position.copy(ex.position).addScaledVector(f, (1.35 + Math.sin(T * 3.2) * .1) * k).addScaledVector(u, .12); arrow.quaternion.copy(faceQ(u, f)); arrow.scale.setScalar(k * .8); }
+  }
+  function palOf(kind) {
+    const g = new THREE.Group(); g.userData.mv = []; const n = { book: 'p1', bot: 'p2', drone: 'p3', cat: 'p4', dragon: 'p5', sat: 'p6', owl: 'p7', jelly: 'p8' }[kind]; if (!n) return g;
+    const m = PALM[n] || (PALM[n] = artMap(new THREE.SpriteMaterial({ transparent: true, alphaTest: .03, depthWrite: false }), n)), s = new THREE.Sprite(m), [w, h] = SIZE[n], k = { p1: .62, p3: .7, p6: .72 }[n] || .66; s.scale.set(k * w / Math.max(w, h), k * h / Math.max(w, h), 1); g.add(s);
+    g.userData.mv.push(t => { m.rotation = Math.sin(t * (kind === 'drone' || kind === 'bot' ? 3.1 : 1.7)) * (kind === 'owl' || kind === 'cat' || kind === 'dragon' ? .05 : .09); }); return g;
+  }
+  let FT = null;
+  function footMats() { if (FT) return FT; const f = (n, c) => Array.from({ length: c }, (_, i) => artMap(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), n, { n: c, i })); return FT = { boot: f('g1', 2), star: f('g2', 3), flower: f('g3', 3), bit: f('g4', 3), rain: f('g5', 3), gem: f('g6', 3), cog: f('g7', 1), paw: f('g8', 3) }; }
+  /* 로켓: 앞·옆 그림을 몸통에 둘러 입히고, 날개는 앞 그림을 두께 있는 판에 입힌다 */
+  let RKM = null;
   function rocket() {
-    const g = new THREE.Group(), prof = [[.0, 5.1], [.16, 4.85], [.42, 4.2], [.62, 3.3], [.7, 2.4], [.66, 1.4], [.5, .65], [.46, .6]].reverse().map(p => new THREE.Vector2(p[0], p[1]));
-    const parts = [part(new THREE.LatheGeometry(prof, 20), '#eceee2'), part(cone(.43, .95, 20), '#3a6b55', 0, 4.68), part(cyl(.705, .7, .16, 20), '#e6c06c', 0, 2.15), part(cyl(.36, .5, .32, 14), '#33433c', 0, .46), part(tor(.25, .05, 8, 20), '#e6c06c', 0, 3.1, .66, -.12), part(cyl(.23, .23, .05, 18), '#2a3b36', 0, 3.1, .67, Math.PI / 2 - .12), part(box(.42, .72, .05), '#d6ddcb', 0, 1.62, .66, .08)];
-    for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + Math.PI / 3, sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.62, -.75); sh.lineTo(.62, -1.2); sh.lineTo(0, -.6); const f = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: false }); f.translate(.55, 1.5, -.035); parts.push(part(f, '#3a6b55', 0, 0, 0, 0, a, 0)); }
-    g.add(mesh(parts));
-    const fl = new THREE.Mesh(cone(.34, 2, 12), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: .9 })); fl.rotation.x = Math.PI; fl.position.y = -.7; fl.visible = false; g.add(fl);
-    const f2 = new THREE.Mesh(cone(.18, 1.2, 10), new THREE.MeshBasicMaterial({ color: '#fff6dc' })); f2.rotation.x = Math.PI; f2.position.y = -.3; f2.visible = false; g.add(f2);
+    const g = new THREE.Group(), U = 5.1 / 1367, y = p => (1445 - p) * U, Y0 = 78, Y1 = 1325;
+    if (!RKM) RKM = { b: artMap(new THREE.MeshPhongMaterial({ color: C('#ffffff').multiplyScalar(1.34), shininess: 38, specular: '#30322f' }), 'rkb'), w: artMap(new THREE.MeshPhongMaterial({ color: C('#ffffff').multiplyScalar(1.34), shininess: 26, specular: '#262826' }), 'rkw'), m: new THREE.MeshPhongMaterial({ vertexColors: true, color: C('#ffffff').multiplyScalar(1.2), shininess: 60, specular: '#6a6660' }) };
+    const pr = [[0, 78], [9, 79], [16, 82], [26, 90], [38, 105], [50, 125], [60, 150], [80, 200], [97, 250], [112, 300], [121, 350], [127, 400], [131, 450], [134, 550], [134, 700], [134, 900], [134, 1100], [134, 1318], [128, 1325]], L = new THREE.LatheGeometry(pr.slice().reverse().map(p => new THREE.Vector2(p[0] * U, y(p[1]))), 56, -Math.PI, TAU), q = L.attributes.position, uv = L.attributes.uv;
+    for (let i = 0; i < q.count; i++) uv.setY(i, 1 - ((1445 - q.getY(i) / U) - Y0) / (Y1 - Y0)); g.add(new THREE.Mesh(L, RKM.b));
+    const wing = (P, z0) => { const s = new THREE.Shape(); P.forEach(([a, b], i) => s[i ? 'lineTo' : 'moveTo']((a - 517) * U, y(b))); const e = new THREE.ExtrudeGeometry(s, { depth: 9 * U, bevelEnabled: true, bevelSize: 2 * U, bevelThickness: 3 * U, bevelSegments: 2 }), p = e.attributes.position, w = e.attributes.uv; e.translate(0, 0, -4.5 * U); for (let i = 0; i < p.count; i++) w.setXY(i, (p.getX(i) / U + 517 - 215) / 600, 1 - ((1445 - p.getY(i) / U) - 230) / 1130); g.add(new THREE.Mesh(e, RKM.w)); };
+    for (const s of [1, -1]) { const X = a => 517 + s * a; wing([[X(100), 262], [X(120), 262], [X(228), 378], [X(231), 462], [X(133), 442], [X(110), 442]]); wing([[X(130), 985], [X(154), 985], [X(278), 1178], [X(279), 1341], [X(160), 1304], [X(130), 1304]]); }
+    const M2 = [], cap = (geo, c, ...a) => { const k = geo.index ? geo.toNonIndexed() : geo; k.applyMatrix4(new THREE.Matrix4().compose(V(a[0], a[1], a[2]), new THREE.Quaternion(), V(a[3] || 1, a[4] || 1, a[5] || 1))); const n = k.attributes.position.count, C3 = new Float32Array(n * 3), p = k.attributes.position; for (let i = 0; i < n; i++) { const w = typeof c === 'function' ? c(p.getY(i)) : C(c); C3.set([w.r, w.g, w.b], i * 3); } k.setAttribute('color', new THREE.BufferAttribute(C3, 3)); M2.push(k); };
+    for (const s of [-1, 1]) { cap(new THREE.SphereGeometry(1, 20, 24), '#a8a49c', s * 122 * U, y(345), 0, 20 * U, 134 * U, 24 * U); cap(new THREE.SphereGeometry(1, 20, 28), '#aaa69e', s * 132 * U, y(1105), 0, 30 * U, 232 * U, 39 * U); }
+    cap(new THREE.CylinderGeometry(124 * U, 118 * U, 14 * U, 40), '#4a4642', 0, y(1330), 0);
+    const bell = [[14, 1330], [18, 1342], [14, 1356], [21, 1372], [27, 1392], [34, 1418], [40, 1443], [37, 1443], [24, 1396], [8, 1372]].map(p => new THREE.Vector2(p[0] * U, y(p[1]) - y(1445))), dk = C('#57524d'), cu = C('#7d5a48'), lt = C('#8b867e');
+    for (let i = 0; i < 7; i++) { const a = i * TAU / 6 + Math.PI / 6, r = i < 6 ? 84 * U : 0; cap(new THREE.LatheGeometry(bell.slice().reverse(), 22), v => { const k = v / (115 * U); return k > .62 ? lt.clone().lerp(dk, .4) : dk.clone().lerp(cu, clamp(1 - k * 2.6, 0, .75)); }, Math.sin(a) * r, 0, Math.cos(a) * r); }
+    RKM.m.side = THREE.DoubleSide; g.add(new THREE.Mesh(merge(M2), RKM.m));
+    const fl = new THREE.Mesh(cone(.44, 2.2, 14), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: .9 })); fl.rotation.x = Math.PI; fl.position.y = -1.05; fl.visible = false; g.add(fl);
+    const f2 = new THREE.Mesh(cone(.24, 1.4, 12), new THREE.MeshBasicMaterial({ color: '#fff6dc' })); f2.rotation.x = Math.PI; f2.position.y = -.65; f2.visible = false; g.add(f2);
     g.userData.flame = on => { fl.visible = f2.visible = on; }; g.userData.fl = [fl, f2]; return g;
   }
+
+  /* ─── 건물: 그림을 늘 보는 쪽으로 세운다. 자리는 학생이 고른다 ─── */
+  const BD = {}, BW = 3.7, ALPHA = {}; let PL = null, onBuild = () => {}, treeDirty = 0;
+  const bGeo = {}, geoOf = n => bGeo[n] || (bGeo[n] = (() => { const [w, h] = SIZE[n], a = { a7: .2, c6: .2, d6: .22, b1: .2, d3: .24, c3: .24, a3: .26 }[n] || .29, g = new THREE.PlaneGeometry(1, h / w); g.translate(0, h / w * .5 - a, 0); return g; })());
+  const wOf = n => BW * ({ a7: .86, c6: .86, d6: .84, b1: .72, a8: 1.16, a3: 1.06 }[n] || 1);
+  function bMesh(n) { const m = new THREE.Mesh(geoOf(n), artMap(new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .05, side: THREE.DoubleSide }), n)); m.frustumCulled = false; artImg(n).then(im => { if (!im || ALPHA[n]) return; try { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 64, 64); ALPHA[n] = x.getImageData(0, 0, 64, 64).data; } catch (e) {} }); return m; }
+  function putB(b, d) { b.d = d.clone().normalize(); const t = Math.atan2(1, 0); const h0 = height(b.d); let h = h0; for (let i = 0; i < 4; i++) h = Math.min(h0 + .4, Math.max(h, height(off(b.d, i * t, 1)) - .25)); b.P = b.d.clone().multiplyScalar(R + h + .05); }
+  function off(d, a, r) { const n = poleT(d), e = new THREE.Vector3().crossVectors(d, n); return d.clone().addScaledVector(n, Math.cos(a) * r / R).addScaledVector(e, Math.sin(a) * r / R).normalize(); }
+  /* L: [{ id, d, f }] 세워 둔 건물 전부 */
+  function setBuilds(L, now) {
+    const keep = new Set(L.map(b => b.id)); for (const id in BD) if (!keep.has(id)) BD[id].want = 0;
+    L.forEach(({ id, d, f }) => { let b = BD[id]; if (!b) { b = BD[id] = { id, k: now ? 1 : 0, m: bMesh(id) }; planet.add(b.m); } b.f = f; b.want = 1; if (now) b.k = 1; if (!b.d || b.d.distanceTo(d) > 1e-4) { putB(b, d); treeDirty = 1; } }); treeDirty = 1;
+  }
+  function hideTrees() { const L = Object.values(BD).filter(b => b.want).map(b => b.d); if (PL) L.push(PL.d); for (const t of trees) t.L.forEach(e => { if (!e.d) e.d = e.p.clone().normalize(); e.h = L.some(d => d.angleTo(e.d) * R < 2.05); }); dirty = 1; treeDirty = 0; }
+  function faceB(b, k) { const m = b.m, W0 = wOf(b.id), v = cam.position.clone().sub(b.P), D = v.length(), q = Math.min(.4, W0 * .62 / D), s = W0 * k * (1 - q); m.position.copy(b.P).addScaledVector(v, q); m.quaternion.copy(cam.quaternion); m.scale.set(b.f ? -s : s, s, 1); }
+  function drawBuilds(dt) {
+    if (treeDirty) hideTrees(); const fp = roam.fk > .5;
+    for (const id in BD) { const b = BD[id], hid = PL && PL.id === id; b.k = clamp(b.k + (b.want ? 1 : -1) * dt * 2.4, 0, 1); if (!b.want && b.k === 0) { planet.remove(b.m); delete BD[id]; treeDirty = 1; continue; } const e = b.k; b.m.visible = !hid && b.P.clone().normalize().dot(cam.position.clone().normalize()) > R / cam.position.length() - .22; if (b.m.visible) faceB(b, b.want ? e * (1 + .45 * Math.sin(e * Math.PI)) : e); }
+    if (PL) { faceB(PL, 1 + Math.sin(T * 5) * .012); PL.m.material.opacity = PL.why ? .55 : .92; PL.ring.material.color.set(PL.why ? '#d4402a' : '#3fa56b'); }
+  }
+  const CLOUDY = d => { const p = progressOf(d), phi = Math.acos(clamp(d.y, -1, 1)); return prog.regions < 2 && phi < 1.5 && p > .255 && p < .745 || prog.regions < 4 && d.angleTo(CASTLE) * R < 6; };
+  /* 세울 수 없는 까닭을 돌려준다. 빈 글이면 세울 수 있다 */
+  function whyNot(d, id) {
+    const h = height(d); if (h < .14) return '물 위에는 세울 수 없어요'; if (pathDist(d) < 2.35) return '길과 너무 가까워요'; if (d.angleTo(BASE) * R < 3.5) return '로켓 착륙장과 너무 가까워요'; if (CLOUDY(d)) return '아직 구름에 덮인 땅이에요';
+    for (const k in BD) if (k !== id && BD[k].want && BD[k].d.angleTo(d) * R < 3.05) return '다른 건물과 너무 가까워요'; let lo = h, hi = h; for (let i = 0; i < 8; i++) { const q = height(off(d, i * TAU / 8, 1.35)); lo = Math.min(lo, q); hi = Math.max(hi, q); } return lo < -.05 ? '물가와 너무 가까워요' : hi - lo > 1.9 ? '땅이 너무 가팔라요' : '';
+  }
+  function findSpot(d, id) { if (!whyNot(d, id)) return d.clone(); for (let r = .8; r < 26; r += .8) for (let i = 0, n = Math.ceil(r * 5); i < n; i++) { const q = off(d, i / n * TAU, r); if (!whyNot(q, id)) return q; } return d.clone(); }
+  function moveB(d) { if (!PL) return; putB(PL, d); PL.why = whyNot(PL.d, PL.id); place(PL.ring, PL.d, 1, 0, .16); PL.ring.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)); treeDirty = 1; onBuild({ type: 'move', why: PL.why }); }
+  function startB(id, d, f) { endB(); walkTk++; roam.auto = 0; ex.userData.walk = 0; const g = BD[id]; PL = { id, f: f || 0, m: bMesh(id), ring: new THREE.Mesh(tor(1.75, .07, 6, 44), new THREE.MeshBasicMaterial({ color: '#3fa56b' })) }; planet.add(PL.m, PL.ring); if (!d) { const u = ex.userData.dir; let q = u.clone().addScaledVector(poleT(u), 4.2 / R).normalize(); if (roam.on) q = u.clone().addScaledVector(flat(roam.f.clone(), u), 4.2 / R).normalize(); d = findSpot(q, id); } moveB(d); if (!g) { goal.z = Math.max(goal.z, .08); } }
+  function endB() { if (!PL) return; planet.remove(PL.m, PL.ring); PL.ring.geometry.dispose(); PL.ring.material.dispose(); PL = null; treeDirty = 1; }
+  /* 그림의 빈 곳을 누른 것은 땅을 누른 것으로 본다 */
+  function hitB(rc, far) { let best = null; for (const id in BD) { const b = BD[id]; if (!b.m.visible || !b.want) continue; const h = rc.intersectObject(b.m)[0]; if (!h) continue; const A = ALPHA[id], x = clamp(Math.floor(h.uv.x * 64), 0, 63), y = clamp(Math.floor((1 - h.uv.y) * 64), 0, 63); if (A && A[(y * 64 + x) * 4 + 3] < 70) continue; const D = b.P.distanceTo(cam.position); if (D - 2.4 < far && (!best || D < best.D)) best = { id, D }; } return best && best.id; }
+  const autoSpots = ids => { const o = [], A = []; for (let i = 0; i < 7; i++) A.push([.022 + i * .034, i % 2 ? 4.2 : -3.9], [.03 + i * .034, i % 2 ? -4.4 : 4.4]); A.push([.375, -3.6], [.46, 4], [.3, -4], [.625, -3.4], [.56, 4]); for (let i = 0; i < 5; i++) A.push([.77 + i * .038, -3.9], [.785 + i * .036, 4.2]); const saved = Object.assign({}, prog); prog = Object.assign({}, prog, { regions: 5 }); ids.forEach((id, i) => { const [p, f] = A[i % A.length]; let d = ring(p, f), best = d; const free = q => !whyNot(q, id) && o.every(b => b.d.angleTo(q) * R > 3.3); if (!free(d)) { out: for (let r = .8; r < 14; r += .8) for (let k = 0; k < 18; k++) { const q = off(d, k * TAU / 18, r); if (free(q)) { best = q; break out; } } } o.push({ id, d: best, f: i % 2 }); }); prog = saved; return o; };
 
   /* ─── 상태 ─── */
   let ren, cam, W, H, active = null, on = true, dirty = 0, T = 0, last = 0, tasks = [], quality = 1, slow = 0, dead = false;
   let earth, planet, ex, exE, rk, rkE, smoke, stars, atm, sky, look = Object.assign({}, LOOK0), ground, hemi, pal, prints = [], target;
-  const roam = { on: false, k: 0, fp: false, fk: 0, f: V(0, 0, 1), hd: V(0, 0, 1), pitch: -.06, y: 0, vy: 0, mx: 0, my: 0, turn: 0, run: false, base: .42, step: 0, side: 1, auto: 0 }; let walkTk = 0, onMove = () => {}, onGround = () => {}, onBuild = () => {};
+  const roam = { on: false, k: 0, fp: false, fk: 0, f: V(0, 0, 1), hd: V(0, 0, 1), pitch: -.06, y: 0, vy: 0, mx: 0, my: 0, turn: 0, run: false, base: .42, step: 0, side: 1, auto: 0 }; let walkTk = 0, onMove = () => {}, onGround = () => {};
   const labels = []; let onPick = () => {}, onPickC = () => {}, shift = [0, 0], shiftT = [0, 0];
   const view = { dir: ring(.02), head: 0, z: 1.25, }, goal = { dir: ring(.02), head: 0, z: 1.25 };
   let prog = { rows: 0, forest: 0, nodes: [], regions: 0, tail: 0, lamps: 0, can: 0, cn: [] }, shown = { rows: 0, forest: 0, tail: 0, can: 0 };
@@ -214,7 +265,7 @@ window.QuviaPlanet = () => {
     for (let i = 0; i < 10; i++) { const p = (i + .5) / 320, dr = ring(p, i % 2 ? 1.25 : -1.25), g = new THREE.Group(); g.add(mesh([part(cyl(.03, .045, .8, 6), '#4d5b50', 0, .4), part(cyl(.11, .09, .03, 8), '#4d5b50', 0, .8), part(cone(.14, .1, 8), '#4d5b50', 0, 1.06)])); const gl = new THREE.Mesh(sph(.095, 10, 8), new THREE.MeshBasicMaterial({ color: '#7f8a7c' })); gl.position.y = .91; const halo = new THREE.Sprite(GLOW.clone()); halo.scale.setScalar(1.7); halo.position.y = .91; halo.visible = false; g.add(gl, halo); place(g, dr, 1); g.visible = false; s.add(g); lamps.push({ g, gl, halo }); }
     // 착륙 기지
     const bs = place(mesh([part(cyl(1.5, 1.7, .14, 28), '#c7cbbb', 0, .05), part(tor(1.15, .04, 4, 36), '#e6c06c', 0, .13, 0, Math.PI / 2)]), BASE); s.add(bs);
-    rk = rocket(); place(rk, BASE, .5, 0, .1); s.add(rk);
+    rk = rocket(); place(rk, BASE, .5, 0, .1); rk.quaternion.copy(faceQ(BASE, poleT(BASE).negate())); s.add(rk);
 
     // 다른 구역의 상징물
     const mark = (p, off, g, sc) => { const d = off === null ? CASTLE : ring(p, off); place(g, d, 1); g.quaternion.copy(faceQ(d, NORTH.clone().negate())); g.userData.s = sc; g.visible = false; s.add(g); marks.push(g); };
@@ -266,7 +317,7 @@ window.QuviaPlanet = () => {
   function castleMark() { const P = [part(cyl(1.6, 1.75, .3, 12), st, 0, .15), part(box(1.7, 1.2, 1.3), cream, 0, .9), part(box(.45, .75, .08), dark, 0, .65, .67), part(cyl(.42, .46, 2.5, 10), cream, 0, 1.6, -.35), part(cone(.56, 1, 10), green, 0, 3.35, -.35), part(sph(.09, 8, 6), gold, 0, 3.92, -.35)]; for (const [x, z] of [[-.95, .6], [.95, .6], [-.95, -.6], [.95, -.6]]) P.push(part(cyl(.27, .3, 1.7, 9), '#dcd6c1', x, 1.05, z), part(cone(.37, .65, 9), gold, x, 2.2, z)); const g = new THREE.Group(); g.add(mesh(P)); return g; }
 
   const M = () => new THREE.Matrix4(), tmp = V();
-  function applyTrees(now) { let moving = false; const m = M(); for (const t of trees) { let ch = false; const lim = t.grow ? t.base + (1 - t.base) * shown.forest : 2; t.L.forEach((e, i) => { const want = e.g < lim ? 1 : 0; if (e.c === want) return; e.c = now || e.c < 0 ? want : clamp(e.c + Math.sign(want - e.c) * .035, 0, 1); if (e.c !== want) moving = true; const b = e.c < 1 && e.c > 0 ? e.c * (1 + .5 * Math.sin(e.c * Math.PI)) : e.c; m.compose(e.p, e.q, tmp.setScalar(e.s * b + 1e-5)); t.im.setMatrixAt(i, m); ch = true; }); if (ch) t.im.instanceMatrix.needsUpdate = true; } return moving; }
+  function applyTrees(now) { let moving = false; const m = M(); for (const t of trees) { let ch = false; const lim = t.grow ? t.base + (1 - t.base) * shown.forest : 2; t.L.forEach((e, i) => { const want = e.g < lim && !e.h ? 1 : 0; if (e.c === want) return; e.c = now || e.c < 0 ? want : clamp(e.c + Math.sign(want - e.c) * .035, 0, 1); if (e.c !== want) moving = true; const b = e.c < 1 && e.c > 0 ? e.c * (1 + .5 * Math.sin(e.c * Math.PI)) : e.c; m.compose(e.p, e.q, tmp.setScalar(e.s * b + 1e-5)); t.im.setMatrixAt(i, m); ch = true; }); if (ch) t.im.instanceMatrix.needsUpdate = true; } return moving; }
   function drawSlabs() { const m = M(), d = slabs.userData.d; for (let i = 0; i < d.length; i++) { const row = Math.floor(i / 3), v = row < slabN ? Math.max(shown.rows - row, row >= CROW ? shown.can - (row - CROW) : 0) : shown.tail - (row - slabN), k = clamp(v, 0, 1), e = d[i], b = k < 1 ? k * (1 + .4 * Math.sin(k * Math.PI)) : 1; m.compose(tmp.copy(e.p).addScaledVector(e.p, (1 - k) * .02), e.q, V(e.s * b + 1e-5, b + 1e-5, e.s * b + 1e-5)); slabs.setMatrixAt(i, m); } slabs.instanceMatrix.needsUpdate = true; }
   function drawClouds(t) { const m = M(), q = new THREE.Quaternion(), p = V(); for (const c of clouds) { const K = c.k * (c.far ? sm(.3, .6, view.z) : 1); c.im.visible = K > .01; if (!c.im.visible) continue; c.L.forEach((e, i) => { const K = c.k * (c.far ? sm(.3, .6, view.z) : 1) * (roam.k > .01 ? mix(1, sm(7, 13, e.d.angleTo(ex.userData.dir) * R), roam.k * (1 - sm(.2, .6, view.z))) : 1); p.copy(e.d).multiplyScalar(R + e.h + (1 - K) * 5 + Math.sin(t * .4 + e.w) * .15); q.setFromUnitVectors(POLE, e.d); m.compose(p, q, tmp.set(e.s * 1.35 * K, e.s * .62 * K, e.s * K)); c.im.setMatrixAt(i, m); }); c.im.instanceMatrix.needsUpdate = true; } }
 
@@ -278,14 +329,14 @@ window.QuviaPlanet = () => {
   const flat = (v, n) => v.addScaledVector(n, -v.dot(n)).normalize();
   const M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion();
   function camFor(v) {
-    const z = v.z, k = sm(0, 1, clamp(z, 0, 1)), n = v.dir.clone().lerp(POLE, k).normalize(), N = near(), rk = roam.k, up0 = (roam.base - .42) * rk * (1 - k);
+    const z = v.z, k = sm(0, 1, clamp(z, 0, 1)), q = sm(.62, 1, clamp(z, 0, 1)) * OV, n = v.dir.clone().lerp(POLE, q).normalize(), N = near(), rk = roam.k, up0 = (roam.base - .42) * rk * (1 - k);
     N.h = mix(N.h, W / H < .8 ? 4.6 : 3.1, rk); N.b = mix(N.b, W / H < .8 ? 7.4 : 6.1, rk);
-    let t = roam.on ? roam.f.clone() : poleT(v.dir); t.lerp(NORTH, k); t.x += 1e-4; flat(t, n); if (!roam.on) t.applyAxisAngle(n, v.head);
-    const far = Math.max(71, 71 * 1.02 / Math.min(1, W / H * .98)), h = z > 1 ? far + (z - 1) * 330 : Math.exp(mix(Math.log(N.h), Math.log(far), k)), b = N.b * (1 - k) + Math.sin(k * Math.PI) * 6;
+    let t = roam.on ? roam.f.clone() : poleT(v.dir); t.lerp(NORTH, q); t.x += 1e-4; flat(t, n); if (!roam.on) t.applyAxisAngle(n, v.head);
+    const far = Math.max(71, 71 * 1.02 / Math.min(1, W / H * .98)), h = z > 1 ? far + (z - 1) * 330 : Math.exp(mix(Math.log(N.h), Math.log(far), k)), b = (N.b + Math.max(0, h - N.h) * mix(.72, .4, sm(.5, 1, z))) * (1 - q);
     cam.position.copy(n).multiplyScalar(R + h + up0).addScaledVector(t, -b);
     const g = R + height(cam.position.clone().normalize()) + mix(1.6, 1.1, rk); if (cam.position.length() < g) cam.position.setLength(g);
-    cam.up.copy(n).multiplyScalar(1 - k).addScaledVector(t, k + .001).normalize();
-    cam.lookAt(v.dir.clone().multiplyScalar(R + 1 + up0).addScaledVector(t, mix(2.2, 1.2, rk)).multiplyScalar(1 - k));
+    cam.up.copy(n).multiplyScalar(1 - q).addScaledVector(t, q + .001).normalize();
+    cam.lookAt(v.dir.clone().multiplyScalar(R + 1 + up0).addScaledVector(t, mix(2.2, 1.2, rk) * (1 - q)).multiplyScalar(1 - Math.max(q, sm(.5, 1, clamp(z, 0, 1)))));
     const fk = sm(0, 1, roam.fk) * (1 - k), fov = mix(42, W / H < .8 ? 76 : 64, fk); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
     if (fk > .001) { const u = ex.userData.dir, f = flat(roam.f.clone(), u), e = ex.position.clone().addScaledVector(u, 1.06 + Math.abs(Math.sin(T * 9)) * .035 * Math.min(1, ex.userData.walk || 0)).addScaledVector(f, .12), to = f.clone().multiplyScalar(Math.cos(roam.pitch)).addScaledVector(u, Math.sin(roam.pitch)); Q1.setFromRotationMatrix(M4.lookAt(V(), to, u)); cam.position.lerp(e, fk); cam.quaternion.slerp(Q1, fk); }
   }
@@ -294,31 +345,31 @@ window.QuviaPlanet = () => {
   const headOf = () => { const n = ex.userData.dir, b = poleT(n), f = flat(roam.f.clone(), n); return Math.atan2(new THREE.Vector3().crossVectors(b, f).dot(n), b.dot(f)); };
   function roamOn() { if (roam.on) return; const n = view.dir.clone(); roam.f.copy(flat(poleT(n).applyAxisAngle(n, view.head), ex.userData.dir)); roam.on = true; roam.base = height(ex.userData.dir); goal.dir.copy(ex.userData.dir); }
   function roamOff() { if (!roam.on || roam.fp) return; view.head = headOf(); goal.head = 0; roam.on = false; }
-  function blocks() { const L = []; builds.forEach(b => b.g.visible && L.push([b.dir, 1.35])); cbuilds.forEach(b => b.g.visible && L.push([b.dir, 1.35])); marks.forEach((g, i) => g.visible && L.push([g.position.clone().normalize(), i === 3 ? 3 : 2])); L.push([BASE, .75]); return L; }
+  function blocks() { const L = Object.values(BD).filter(b => b.want).map(b => [b.d, 1.55]); L.push([BASE, .75]); return L; }
   function collide(d) { for (const [c, r] of blocks()) { const a = d.angleTo(c) * R; if (a < r && a > 1e-4) { const o = flat(d.clone().sub(c), c); d.copy(c).multiplyScalar(Math.cos(r / R)).addScaledVector(o, Math.sin(r / R)).normalize(); } } return d; }
-  function dropPrint(u, h) { if (height(u) < 0 || roam.y > .1) return; const m = prints.shift(); prints.push(m); const L = footMats()[(LOOK.foot[look.foot] || LOOK.foot[0])[1]]; m.material = L[(roam.step++) % L.length]; roam.side *= -1; const r = new THREE.Vector3().crossVectors(h, u).normalize(), p = u.clone().addScaledVector(r, roam.side * .13 / R).normalize(); m.position.copy(p).multiplyScalar(R + Math.max(height(p), pathDist(p) < .95 ? .42 : -1) + .13); m.quaternion.copy(faceQ(p, h)); m.userData.a = 0; m.userData.s = look.foot ? .34 : .26; m.visible = true; }
+  function dropPrint(u, h) { if (height(u) < 0 || roam.y > .1) return; const m = prints.shift(); prints.push(m); const L = footMats()[(LOOK.foot[look.foot] || LOOK.foot[0])[1]]; m.material = L[(roam.step++) % L.length]; roam.side *= -1; const r = new THREE.Vector3().crossVectors(h, u).normalize(), p = u.clone().addScaledVector(r, roam.side * .13 / R).normalize(); m.position.copy(p).multiplyScalar(R + Math.max(height(p), pathDist(p) < .95 ? .42 : -1) + .13); m.quaternion.copy(faceQ(p, h)); m.userData.a = 0; m.userData.s = look.foot ? .4 : .42; m.visible = true; }
   let lastP = null, regionNow = -1;
   const regionOf = d => { const phi = Math.acos(clamp(d.y, -1, 1)), p = progressOf(d); return d.angleTo(CASTLE) * R < 5 ? 4 : phi > 1.42 ? 5 : p > .955 || p < .25 ? 0 : p < .5 ? 1 : p < .75 ? 2 : 3; };
   const d0 = v => ex.userData.dir.angleTo(v) * R;
   function roamStep(dt) {
-    const E = ex.userData, u = E.dir, mvg = Math.hypot(roam.mx, roam.my) > .08 && view.z < .5;
+    const E = ex.userData, u = E.dir, mvg = Math.hypot(roam.mx, roam.my) > .08, wide = view.z > .1 && !roam.fp;
     if (roam.vy || roam.y > 0) { roam.vy -= 6.4 * dt; roam.y = Math.max(0, roam.y + roam.vy * dt); if (roam.y === 0) roam.vy = 0; if (!mvg) setEx(u, null); }
     if (roam.turn && roam.fp) { roamOn(); roam.f.applyAxisAngle(u, -roam.turn * dt * 1.9); }
     if (mvg) {
-      walkTk++; roam.auto = 0; roamOn(); flat(roam.f, u); const right = new THREE.Vector3().crossVectors(roam.f, u), m = roam.f.clone().multiplyScalar(roam.my).addScaledVector(right, roam.mx), len = Math.min(1, m.length()); m.normalize();
-      const wet = height(u) < -.1, sp = (roam.run ? 6.6 : 3.9) * len * (wet ? .6 : 1), nd = u.clone().addScaledVector(m, sp * dt / R).normalize(); const up = (height(nd) - height(u)) / Math.max(.001, sp * dt); if (up > 1.1) nd.copy(u).addScaledVector(m, sp * dt / R * 1.1 / up).normalize(); collide(nd);
+      walkTk++; roam.auto = 0; roamOn(); flat(roam.f, u); if (wide && u.y < .97) flat(roam.f.lerp(poleT(u), 1 - Math.pow(.25, dt)), u); const fw = wide ? flat(V(0, 1, -1).applyQuaternion(cam.quaternion), u) : roam.f.clone(), right = new THREE.Vector3().crossVectors(fw, u), m = fw.clone().multiplyScalar(roam.my).addScaledVector(right, roam.mx), len = Math.min(1, m.length()); m.normalize();
+      const wet = height(u) < -.1, sp = (roam.run ? 6.6 : 3.9) * len * (wet ? .6 : 1) * (1 + 3 * sm(.08, 1, view.z)), nd = u.clone().addScaledVector(m, sp * dt / R).normalize(); const up = (height(nd) - height(u)) / Math.max(.001, sp * dt); if (up > 1.1) nd.copy(u).addScaledVector(m, sp * dt / R * 1.1 / up).normalize(); collide(nd);
       roam.hd.lerp(m, 1 - Math.pow(.0006, dt)); if (roam.hd.lengthSq() < .01) roam.hd.copy(m); flat(roam.hd, nd); flat(roam.f, nd); setEx(nd, nd.clone().add(roam.hd)); E.walk = roam.run ? 1.6 : 1;
-      if (!roam.fp && roam.my > -.2) roam.f.applyAxisAngle(nd, -Math.atan2(m.dot(right), m.dot(roam.f)) * dt * .75);
-    } else if (roam.auto && roam.on) { const q = ex.quaternion, f = flat(V(0, 0, 1).applyQuaternion(q), u), r = new THREE.Vector3().crossVectors(roam.f, u); roam.f.applyAxisAngle(u, -Math.atan2(f.dot(r), f.dot(roam.f)) * Math.min(1, dt * 2.4)); flat(roam.f, u); }
+      if (!wide && !roam.fp && roam.my > -.2) roam.f.applyAxisAngle(nd, -Math.atan2(m.dot(right), m.dot(roam.f)) * dt * .75);
+    } else if (roam.auto && roam.on && !wide) { const q = ex.quaternion, f = flat(V(0, 0, 1).applyQuaternion(q), u), r = new THREE.Vector3().crossVectors(roam.f, u); roam.f.applyAxisAngle(u, -Math.atan2(f.dot(r), f.dot(roam.f)) * Math.min(1, dt * 2.4)); flat(roam.f, u); }
     else if (!roam.auto) E.walk = 0;
-    if (roam.on && view.z < .5) goal.dir.copy(ex.userData.dir);
+    if (roam.on) goal.dir.copy(ex.userData.dir);
     if (roam.chase) { if (roam.on || !roam.auto) { if (!roam.on) goal.dir.copy(roam.chase[1]); roam.chase = null; } else if (d0(roam.chase[0]) < 4) { goal.dir.copy(roam.chase[1]); roam.chase = null; } else goal.dir.copy(ex.userData.dir); }
     roam.base = mix(roam.base, Math.max(0, height(ex.userData.dir)), 1 - Math.pow(.02, dt)); roam.k = mix(roam.k, roam.on ? 1 : 0, 1 - Math.pow(.05, dt)); if (roam.k < .002) roam.k = 0; roam.fk = clamp(roam.fk + (roam.fp ? 1 : -1) * dt * 2.4, 0, 1);
     const d = ex.userData.dir; if (!lastP) lastP = d.clone(); if (d.angleTo(lastP) * R > .42) { const h = flat(d.clone().sub(lastP), d); if (d.angleTo(lastP) * R < 2 && E.walk) dropPrint(d, h); lastP = d.clone(); }
     prints.forEach(p => { if (!p.visible) return; const a = p.userData.a += dt, k = Math.min(1, a * 9) * (1 - sm(3.6, 5, a)); p.scale.setScalar(p.userData.s * k + 1e-4); if (a > 5) p.visible = false; });
     if (target.visible) { const a = target.userData.a += dt; target.scale.setScalar(1 + Math.sin(a * 6) * .12); target.material.opacity = 1 - sm(1.6, 2.4, a); if (a > 2.4) target.visible = false; }
     if (roam.on) { const r = regionOf(d); if (r !== regionNow) { regionNow = r; onMove(r); } } else regionNow = -1;
-    if (pal.children.length) { const f = flat(roam.fp ? roam.f.clone() : V(0, 0, 1).applyQuaternion(ex.quaternion), d), r = new THREE.Vector3().crossVectors(f, d), w = ex.position.clone().addScaledVector(d, (roam.fp ? .82 : 1.05) + Math.sin(T * 2.1) * .07).addScaledVector(r, roam.fp ? 1.35 : .72).addScaledVector(f, roam.fp ? 2.9 : -.3); if (!pal.userData.p || pal.userData.p.distanceTo(w) > 9) pal.userData.p = w.clone(); pal.userData.p.lerp(w, 1 - Math.pow(.012, dt)); pal.position.copy(pal.userData.p); pal.quaternion.slerp(faceQ(d, f), 1 - Math.pow(.01, dt)); pal.visible = view.z < .6 && !ex.userData.hide; pal.children.length && palMove(pal); }
+    if (pal.children.length) { const f = flat(roam.fp ? roam.f.clone() : V(0, 0, 1).applyQuaternion(ex.quaternion), d), r = new THREE.Vector3().crossVectors(f, d), w = ex.position.clone().addScaledVector(d, (roam.fp ? .82 : 1.05) + Math.sin(T * 2.1) * .07).addScaledVector(r, roam.fp ? 1.35 : .72).addScaledVector(f, roam.fp ? 2.9 : -.3); if (!pal.userData.p || pal.userData.p.distanceTo(w) > 9) pal.userData.p = w.clone(); pal.userData.p.lerp(w, 1 - Math.pow(.012, dt)); pal.position.copy(pal.userData.p); pal.quaternion.slerp(faceQ(d, f), 1 - Math.pow(.01, dt)); pal.visible = !ex.userData.hide; pal.scale.setScalar(bigger()); pal.children.length && palMove(pal); }
   }
   const palMove = p => { const q = p.quaternion.clone(), e = p.rotation.clone(); p.userData.mv.forEach(m => m(T)); if (p.parent === planet) p.quaternion.copy(q); };
 
@@ -332,7 +383,7 @@ window.QuviaPlanet = () => {
     prog = Object.assign({}, prog, p); clouds.forEach((c, i) => c.t = prog.regions > i || i === 2 ? 0 : 1);
     [...nodes, ...cnodes].forEach((n, i) => { const s = i < 8 ? prog.nodes[i] : prog.cn[i - 8], c = s === 'done' ? '#e6c06c' : s === 'now' ? '#57a27f' : '#97a196'; n.ringM.material.color.set(c); n.gem.material.color.set(c); n.gem.material.emissive.set(s === 'lock' ? '#000000' : s === 'now' ? '#1d5b40' : '#6b4f14'); n.gem.visible = s === 'now'; });
     lamps.forEach((l, i) => { const o = i < prog.lamps; l.g.visible = o; l.halo.visible = o; l.gl.material.color.set(o ? '#ffe7a6' : '#7f8a7c'); }); folk.forEach((f, i) => f.visible = i < (prog.folk || 0));
-    if (now) { shown.rows = prog.rows; shown.tail = prog.tail; shown.forest = prog.forest; shown.can = prog.can; drawSlabs(); cbuilds.forEach((b, i) => { const o = prog.cn[i] === 'done'; b.g.visible = o; b.g.scale.setScalar(o ? .92 : .001); }); applyTrees(true); clouds.forEach(c => c.k = c.t); builds.forEach((b, i) => { const o = prog.nodes[i] === 'done'; b.g.visible = o; b.g.scale.setScalar(o ? .92 : .001); }); marks.forEach((g, i) => { const o = prog.regions > i + 1; g.visible = o; g.scale.setScalar(o ? g.userData.s : .001); }); }
+    if (now) { shown.rows = prog.rows; shown.tail = prog.tail; shown.forest = prog.forest; shown.can = prog.can; drawSlabs(); applyTrees(true); clouds.forEach(c => c.k = c.t); }
   }
 
 
@@ -343,17 +394,19 @@ window.QuviaPlanet = () => {
     MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,240,190,1)'); gr.addColorStop(.25, 'rgba(255,220,140,.55)'); gr.addColorStop(1, 'rgba(255,210,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); GLOW = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false });
     cam = new THREE.PerspectiveCamera(42, 1, 1, 400); buildPlanet(); planet.background = null; planet.fog.near = 900; planet.fog.far = 1000; ex.visible = pal.visible = stars.visible = false; [...nodes, ...cnodes].forEach(n => n.mk.visible = false); slabs.material.emissiveIntensity = .3; view.z = 1; moon.visible = false; planet.traverse(o => { if (o.isDirectionalLight) sunL = o; });
+    LAY = autoSpots(['c8', 'b7', 'd1', 'c1', 'a3', 'd2', 'a2', 'b1', 'a5', 'c2', 'a4', 'c4', 'd3', 'a1', 'b7x', 'c5', 'd8', 'a7', 'a8', 'b8', 'c7', 'd6', 'a6', 'c3'].filter(n => SIZE[n]));
     grow(1);
   }
+  let LAY = [];
   /* 0: 아무것도 없는 별, 1: 다 이어진 별 */
-  function grow(k) { const L = n => Array(8).fill(0).map((_, i) => k * 1.0001 >= n + i * .03 ? 'done' : 'lock'); setProgress({ rows: Math.round(324 * Math.min(1, k / .94)), tail: Math.round(45 * clamp((k - .94) / .06, 0, 1)), forest: Math.min(1, k / .25), nodes: L(.03), regions: k >= 1 ? 5 : Math.floor(k / .25), lamps: Math.min(10, Math.floor(k * 40)), folk: Math.round(26 * k), can: 0, cn: L(.72) }, true); }
+  function grow(k) { const L = n => Array(8).fill(0).map((_, i) => k * 1.0001 >= n + i * .03 ? 'done' : 'lock'); setProgress({ rows: Math.round(324 * Math.min(1, k / .94)), tail: Math.round(45 * clamp((k - .94) / .06, 0, 1)), forest: Math.min(1, k / .25), nodes: L(.03), regions: k >= 1 ? 5 : Math.floor(k / .25), lamps: Math.min(10, Math.floor(k * 40)), folk: Math.round(26 * k), can: 0, cn: L(.72) }, true); setBuilds(LAY.filter((_, i) => k * 1.0001 >= .04 + i * .04)); }
   function tick(dt) {
     T += dt; if (idle) az += dt * .1; const s = 1 - Math.pow(.02, dt); if (gaz !== null) { const d = Math.atan2(Math.sin(gaz - az), Math.cos(gaz - az)); az += d * s; } tl += (gtl - tl) * s; ds += (gds - ds) * s; fo += (gfo - fo) * s; if (!gfo && fo < .002) fo = 0;
     const a = az + lx, t = clamp(tl + ly, .15, 1.45), n = dirAt(t, a), up = POLE.clone(); W = ren.domElement.clientWidth || 1; H = ren.domElement.clientHeight || 1;
     cam.position.copy(n).multiplyScalar(R + ds * Math.max(1, 1.02 / (W / H))); cam.up.copy(up); cam.lookAt(0, 0, 0);
     if (fo && tgt) { const k = fo * fo * (3 - 2 * fo), wide = Math.max(1, 1.25 / (W / H)), e = dirAt(tgt.p, a).multiplyScalar(R + tgt.h * wide), q0 = cam.quaternion.clone(), p0 = cam.position.clone(); cam.position.copy(e); cam.up.copy(tgt.c); cam.lookAt(tgt.c.clone().multiplyScalar(R + tgt.y)); const q1 = cam.quaternion.clone(); const d = mix(p0.length(), e.length(), k); cam.position.copy(p0.normalize().lerp(e.normalize(), k).normalize().multiplyScalar(d)); cam.quaternion.copy(q0.slerp(q1, k)); } hemi.position.copy(n).lerp(POLE, .4).normalize(); const r = new THREE.Vector3().crossVectors(up, n).normalize(); sunL.position.copy(n).multiplyScalar(40).addScaledVector(r, -38).addScaledVector(POLE, 34);
     drawClouds(T); folk.forEach(f => { if (f.visible) f.position.copy(f.userData.base).addScaledVector(f.userData.up, Math.abs(Math.sin(T * 2 + f.userData.w)) * .07); });
-    ren.render(planet, cam);
+    drawBuilds(dt); if (dirty) dirty = applyTrees(false) ? 1 : 0; ren.render(planet, cam);
   }
   /* 지역마다 내려다보는 자리: c 바라볼 곳, p 카메라 위도, h 카메라 높이, y 눈높이 */
   const SPOT = [{ c: ring(.1, -2.2), p: 1.0, h: 7.4, y: .6 }, { c: ring(.375, -2.9), p: 1.02, h: 6.6, y: 1.6 }, { c: VOLC, p: 1.52, h: 12.5, y: 3.4 }, { c: ring(.855, -2.6), p: 1.04, h: 9.6, y: 2 }, { c: CASTLE, p: 1.45, h: 7, y: 2.2 }];

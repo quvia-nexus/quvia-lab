@@ -3429,11 +3429,11 @@ input, textarea, select { font-family: var(--sans); }
     <h2>수업을 마칠 때마다<br>나의 별에 길이 생깁니다</h2>
     <p>큐비아 행성은 큐비아 탐구학원 학생이 저마다 하나씩 가꾸는 3D 학습 공간입니다. 배운 만큼 길이 이어지고, 미션을 마치면 건물이 섭니다. 길이 모두 이어지면 큐비아의 Q가 완성됩니다.</p>
     <div class="pi-rg">
-      <button data-r="0" aria-expanded="false"><span class="on">수업 중</span>질문의 숲<em>엔트리로 첫 프로그램을 만들고, 궁금한 것을 실험할 수 있는 질문으로 바꿉니다. 코딩을 처음 만나는 학생이 출발하는 곳입니다.</em></button>
-      <button data-r="3" aria-expanded="false"><span class="on">수업 중</span>파이썬 협곡<em>출력부터 함수까지 다섯 단계로 파이썬을 배우고, COS Pro 모의고사로 관문을 통과합니다. 쓴 코드는 그 자리에서 채점됩니다.</em></button>
-      <button data-r="1" aria-expanded="false"><span>준비 중</span>로봇 섬<em>로봇과 센서, 아두이노로 스스로 판단해 움직이는 물건을 만듭니다.</em></button>
-      <button data-r="2" aria-expanded="false"><span>준비 중</span>AI 화산<em>인공지능이 배우는 원리를 알아보고, 내가 모은 자료로 직접 학습시켜 봅니다.</em></button>
-      <button data-r="4" aria-expanded="false"><span>준비 중</span>탐구보고서 성<em>나의 질문을 실험하고 정리해 보고서와 발표로 완성합니다.</em></button>
+      <button data-r="1" aria-expanded="false"><span class="on">수업 중</span>1단계 로봇 기지<em>로봇을 조립하고 센서를 달아, 스스로 판단해 움직이게 만듭니다.</em></button>
+      <button data-r="0" aria-expanded="false"><span class="on">수업 중</span>2단계 엔트리 숲<em>블록 코딩으로 첫 프로그램을 만들고, 궁금한 것을 실험할 수 있는 질문으로 바꿉니다.</em></button>
+      <button data-r="2" aria-expanded="false"><span class="on">수업 중</span>3단계 AI 화산<em>생성형 AI가 무엇인지 알고 글, 그림, 음악, 영상을 만들며 바르게 쓰는 법을 배웁니다.</em></button>
+      <button data-r="3" aria-expanded="false"><span class="on">수업 중</span>4단계 파이썬 협곡<em>출력부터 함수까지 다섯 단계로 파이썬을 배우고, COS Pro 모의고사로 관문을 통과합니다. 쓴 코드는 그 자리에서 채점됩니다.</em></button>
+      <button data-r="4" aria-expanded="false"><span>준비 중</span>모든 단계 공통, 탐구 본부<em>어느 단계에서든 나의 질문을 실험하고 정리해 보고서와 발표로 완성합니다.</em></button>
     </div>
   </div>
   <div class="pi-st"><button class="pi-all" hidden>별 전체 보기</button>
@@ -8775,7 +8775,7 @@ function qdPaintTop(){
 (()=>{
   const hosts=[...document.querySelectorAll('[data-star]')], intro=document.querySelector('[data-star=intro]'), RG=[...document.querySelectorAll('.pi-rg button')], all=document.querySelector('.pi-all'), gr=document.getElementById('piGrow'), out=gr.closest('.pi-gr').querySelector('output'), wide=matchMedia('(min-width:1000px)'), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let S=null, cv=null, at=null, vis=new Map(), raf=0, last=0, r=-1, m=[0,0], loading=false, full=1;
-  const SAY=k=>k<3?'첫 수업을 기다리는 별입니다.':k<25?'질문의 숲에 길과 나무가 생깁니다.':k<50?'로봇 섬으로 길이 이어집니다.':k<75?'AI 화산의 구름이 걷힙니다.':k<94?'파이썬 협곡에 건물이 섭니다.':k<100?'마지막 길이 성으로 향합니다.':'Q가 완성되었습니다.';
+  const SAY=k=>k<3?'첫 수업을 기다리는 별입니다.':k<25?'엔트리 숲에 길과 나무가 생깁니다.':k<50?'로봇 기지로 길이 이어집니다.':k<75?'AI 화산의 구름이 걷힙니다.':k<94?'파이썬 협곡에 건물이 섭니다.':k<100?'마지막 길이 성으로 향합니다.':'Q가 완성되었습니다.';
   function show(i){ r=i; RG.forEach(b=>b.setAttribute('aria-expanded',+b.dataset.r===i)); all.hidden=i<0; const im=intro.querySelector('img'); im.src=i<0?'planet/img/star.webp':`planet/img/r${i}.webp`; intro.classList.toggle('rg',i>=0); if(S&&at===intro){ if(i>=0&&full<1){ full=1; gr.value=100; S.grow(1); out.textContent=SAY(100); } S.go(i); } }
   RG.forEach(b=>b.onclick=()=>show(r===+b.dataset.r?-1:+b.dataset.r)); all.onclick=()=>show(-1);
   let gt=0; gr.oninput=()=>{ out.textContent=SAY(+gr.value); if(r>=0) show(-1); cancelAnimationFrame(gt); gt=requestAnimationFrame(()=>{ full=gr.value/100; if(S) S.grow(full); }); };
@@ -8785,7 +8785,7 @@ function qdPaintTop(){
   const wake=()=>{ if(!raf&&S&&at) { last=performance.now(); raf=requestAnimationFrame(loop); } };
   function choose(){ let h=null,b=.02; vis.forEach((v,k)=>{ if(v>b){ b=v; h=k; } }); if(h&&wide.matches){ if(!S) load(); else { place(h); wake(); } } else if(!h&&raf){ cancelAnimationFrame(raf); raf=0; } }
   function load(){ if(loading) return; loading=true; const three=window.THREE?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-    three.then(()=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='planet/star.js?v=1239'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })).then(()=>new Promise(k=>(window.requestIdleCallback||setTimeout)(k,{timeout:1500}))).then(()=>{ cv=document.createElement('canvas'); const x=window.QuviaPlanet(); x.mini(cv); S=x; choose(); }).catch(e=>console.warn('3D 별을 불러오지 못해 그림으로 보여 줍니다.',e)); }
+    three.then(()=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='planet/star.js?v=1244'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })).then(()=>new Promise(k=>(window.requestIdleCallback||setTimeout)(k,{timeout:1500}))).then(()=>{ cv=document.createElement('canvas'); const x=window.QuviaPlanet(); x.mini(cv); S=x; choose(); }).catch(e=>console.warn('3D 별을 불러오지 못해 그림으로 보여 줍니다.',e)); }
   const start=()=>{ if(!window.IntersectionObserver) return; const io=new IntersectionObserver(L=>{ L.forEach(e=>vis.set(e.target,e.isIntersecting?e.intersectionRatio+.03:0)); choose(); },{threshold:[0,.25,.5,.75]}); hosts.forEach(h=>io.observe(h)); };
   if(document.readyState==='complete') start(); else addEventListener('load',start);
   addEventListener('resize',()=>{ size(); choose(); }); document.addEventListener('visibilitychange',wake);
@@ -8915,7 +8915,7 @@ function openPlanetBoard(who){
   const go=()=>window.QBoard.mount(box);
   if(window.QBoard) return go();
   box.innerHTML='<p style="padding:24px">기록을 불러오고 있습니다</p>';
-  const s=document.createElement('script'); s.src='planet/board.js?v=1239'; s.onload=go;
+  const s=document.createElement('script'); s.src='planet/board.js?v=1244'; s.onload=go;
   s.onerror=()=>{ s.remove(); box.innerHTML='<p style="padding:24px">기록 화면 파일(planet/board.js)을 찾지 못했습니다. planet 폴더를 모두 올렸는지 확인해 주세요.</p>'; };
   document.head.appendChild(s);
 }
@@ -8924,7 +8924,7 @@ function openPlanet(kind){
     if(kind==='student'&&currentUser&&currentRole==='student') sessionStorage.setItem('quvia-who',JSON.stringify({id:currentUser.id,name:currentUser.name}));
     else sessionStorage.removeItem('quvia-who');
   }catch(e){}
-  const url=kind==='teacher'?'planet/teacher.html?v=1239':'planet/?v=1239';
+  const url=kind==='teacher'?'planet/teacher.html?v=1244':'planet/?v=1244';
   if(!window.open(url,'_blank')) location.href=url;
 }
 function qdRenderHome(msg){

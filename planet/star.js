@@ -208,7 +208,7 @@ window.QuviaPlanet = () => {
     if (z === 2) { const lv = o.userData.lv = new THREE.MeshBasicMaterial({ color: '#ff8a3c', transparent: true }), q = []; for (const [x, y, zz, a, l] of [[1.75, 1.5, 2.62, .5, 1.1], [-1.95, 1.2, 2.6, -.35, .9], [-1.2, 2.75, 2.28, -.9, .8], [1.9, 1.3, -2.6, -.4, 1], [-1.7, 1.7, -2.55, .5, .9]]) q.push(part(box(.09, l, .12), '#fff', x, y, zz, 0, 0, a)); o.add(mesh(q, lv)); }
     /* 입구 등불 */
     for (const s of [-1, 1]) for (const f of [-1, 1]) { add(cyl(.035, .05, .95, 6), '#4d5b50', s * 1.62, .45, f * 3.0); add(cone(.15, .11, 8), '#4d5b50', s * 1.62, 1.16, f * 3.0); const b = new THREE.Mesh(sph(.1, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe7a6' })), h = new THREE.Sprite(GLOW.clone()); b.position.set(s * 1.62, 1.0, f * 3.0); h.position.copy(b.position); h.scale.setScalar(1.3); o.add(b, h); }
-    { const v = document.createElement('canvas'); v.width = 256; v.height = 80; const x = v.getContext('2d'); x.fillStyle = '#6b5138'; x.fillRect(0, 0, 256, 80); x.fillStyle = '#7d6146'; x.fillRect(7, 7, 242, 66); x.fillStyle = '#ffe9b8'; x.font = '800 50px Pretendard, "Noto Sans KR", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LV.' + (z + 1), 128, 43); const sm2 = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(v), transparent: true }); for (const f of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.36, .43), sm2); b.position.set(0, 2.68, f * 2.93); if (f < 0) b.rotation.y = Math.PI; o.add(b); add(box(1.5, .55, .12), '#5b4430', 0, 2.68, f * 2.86); for (const q of [-1, 1]) add(cyl(.05, .05, .5, 6), '#4a3727', q * .5, 2.75, f * 2.68, 1.57); } o.userData.sg = sm2; }
+    { const v = document.createElement('canvas'); v.width = 256; v.height = 80; const x = v.getContext('2d'); x.fillStyle = '#6b5138'; x.fillRect(0, 0, 256, 80); x.fillStyle = '#7d6146'; x.fillRect(7, 7, 242, 66); x.fillStyle = '#ffe9b8'; x.font = '800 50px Pretendard, "Noto Sans KR", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(['2단계', '1단계', '3단계', '4단계', '공통'][z] || '', 128, 43); const sm2 = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(v), transparent: true }); for (const f of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.36, .43), sm2); b.position.set(0, 2.68, f * 2.93); if (f < 0) b.rotation.y = Math.PI; o.add(b); add(box(1.5, .55, .12), '#5b4430', 0, 2.68, f * 2.86); for (const q of [-1, 1]) add(cyl(.05, .05, .5, 6), '#4a3727', q * .5, 2.75, f * 2.68, 1.57); } o.userData.sg = sm2; }
     const dm = MAT.clone(); dm.transparent = true; o.add(mesh(L, dm)); o.userData.mt = [mt, dm, o.userData.sg].concat(o.userData.lv || []); return o;
   }
   const TPO = t => tail(t);
@@ -294,7 +294,7 @@ window.QuviaPlanet = () => {
   const view = { dir: ring(.02), head: 0, z: 1.25, }, goal = { dir: ring(.02), head: 0, z: 1.25 };
   let prog = { rows: 0, forest: 0, nodes: [], regions: 0, tail: 0, lamps: 0, can: 0, cn: [] }, shown = { rows: 0, forest: 0, tail: 0, can: 0 };
   const CP = i => .768 + i * .0245, CROW = 246; const cnodes = [], cbuilds = [];
-  let slabs, slabN, tailN, trees = [], clouds = [], nodes = [], builds = [], marks = [], lamps = [], folk = [], fireflies, moon;
+  let slabs, slabN, tailN, trees = [], clouds = [], nodes = [], builds = [], marks = [], lamps = [], folk = [], fireflies, moon, moon2;
 
   const tween = (ms, fn, ease = x => x * x * (3 - 2 * x)) => new Promise(r => { if (reduce) ms = Math.min(ms, 250); tasks.push({ t: 0, ms, fn, ease, r }); });
   const finishAll = () => { const a = tasks; tasks = []; a.forEach(k => { k.fn(1); k.r(); }); };
@@ -328,7 +328,7 @@ window.QuviaPlanet = () => {
     const cactus = merge([part(cyl(.1, .12, .8, 7), '#7d9c74', 0, .4), part(cyl(.055, .055, .3, 6), '#7d9c74', .2, .5), part(cyl(.05, .05, .16, 6), '#7d9c74', .13, .38, 0, 0, 0, 1.57)]);
     const scatter = (geo, N, gen, o = {}) => { const im = new THREE.InstancedMesh(geo, o.col ? MAT.clone() : MAT, N), L = []; let t = 0; while (L.length < N && t++ < N * 30) { const d = gen(), pd = pathDist(d), h = height(d); if (pd < (o.pd || 1.5) || h < .2 || h > (o.max || 3.4)) continue; if (o.avoid && [...builds, ...cbuilds].some(b => b.dir.angleTo(d) * R < 1.9)) continue; const q = new THREE.Quaternion().setFromUnitVectors(POLE, d).multiply(new THREE.Quaternion().setFromAxisAngle(POLE, rnd() * TAU)); L.push({ p: d.clone().multiplyScalar(R + h - (h > 1 ? .2 : .03)), q, s: (o.s || 1) * (.7 + rnd() * .65), g: rnd(), c: 0 }); if (o.col) im.setColorAt(L.length - 1, C(o.col[Math.floor(rnd() * o.col.length)])); } im.count = L.length; im.frustumCulled = false; const it = { im, L, base: o.base ?? 1, grow: !!o.grow }; L.forEach((e, i) => { e.c = -1; }); s.add(im); trees.push(it); return it; };
 
-    // 질문의 숲 여덟 자리와 건물
+    // 엔트리 숲 여덟 자리와 건물
     const FN = 8; for (let i = 0; i < FN; i++) {
       const p = (i + .5) / 32, d = ring(p);
       const mk = new THREE.Group(), ringM = new THREE.Mesh(tor(.62, .07, 6, 26), new THREE.MeshLambertMaterial({ color: '#8c968c' })); ringM.rotation.x = Math.PI / 2; ringM.position.y = .08; const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.24, 0), new THREE.MeshLambertMaterial({ color: '#8c968c', flatShading: true })); gem.position.y = 1.75; gem.scale.y = 1.35; const hit = new THREE.Mesh(sph(1.05, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .9; hit.userData.node = i; mk.add(ringM, gem, hit); place(mk, d, 1); s.add(mk); nodes.push({ p, d, mk, ringM, gem, hit });
@@ -361,6 +361,8 @@ window.QuviaPlanet = () => {
 
     // 대회 위성
     { const g = new THREE.Group(); g.add(mesh([part(ico(2.3, 2), '#cfc9b2'), part(ico(.7, 0), '#aaa58f', 1.5, 1.35, .9), part(ico(.55, 0), '#b8b29c', -1.6, 1.1, .7), part(cyl(.5, .62, .5, 10), '#ece6d2', 0, 2.35, 0), part(sph(.5, 12, 8), '#3a6b55', 0, 2.6, 0), part(box(2.6, .06, .8), '#6f9184', 2.0, 2.9, -.4, 0, 0, .1), part(box(2.6, .06, .8), '#6f9184', -2.0, 2.9, -.4, 0, 0, -.1), part(cyl(.05, .05, 2.4, 6), '#4d5b50', 0, 2.85, -.4, 0, 0, 1.57)])); g.rotation.x = -.25; s.add(g); moon = g; }
+    // 3D 공방 위성: 도형을 쌓아 만드는 작업대
+    { const g = new THREE.Group(); g.add(mesh([part(cyl(2.5, 1.5, .9, 10), '#8a949b', 0, -.5, 0), part(cyl(2.5, 2.5, .16, 10), '#ece6d2', 0, .03, 0), part(box(1.25, 1.25, 1.25), '#4f8a74', -.75, .75, .2, 0, .4, 0), part(cyl(.55, .55, 1.3, 14), '#e0a93c', .85, .76, .55), part(cone(.62, 1, 14), '#c9694a', .85, 1.9, .55), part(sph(.5, 14, 10), '#6fa3c4', .1, .6, -1.15), part(box(.12, 3.1, .12), '#4d5b50', -1.7, 1.6, -1.2), part(box(.12, 3.1, .12), '#4d5b50', 1.7, 1.6, -1.2), part(box(3.5, .16, .16), '#4d5b50', 0, 3.1, -1.2), part(box(.42, .5, .42), '#3a6b55', .35, 2.85, -1.2)])); g.rotation.x = .28; s.add(g); moon2 = g; }
     // 주민
     settle(s);
     // 반딧불이
@@ -464,7 +466,7 @@ window.QuviaPlanet = () => {
   function skyBy(z) { const k = sm(.12, .75, z); hemi.position.copy(view.dir).lerp(POLE, k).normalize(); const a = C('#cfdac6'), b = C('#1a2925'); planet.background.copy(a.lerp(b, k)); planet.fog.color.copy(planet.background); planet.fog.near = mix(20, 400, k); planet.fog.far = mix(62, 900, k); stars.material.opacity = k * .85; atm.material.uniforms.k.value = mix(.25, 1, k); slabs.material.emissiveIntensity = mix(.12, .62, k); }
 
   function project() {
-    for (const L of labels) { const w = L.moon ? moon.position.clone().add(V(0, 0, 4.3)) : L.dir.clone().multiplyScalar(R + height(L.dir) + L.lift); const facing = L.moon || L.dir.clone().multiplyScalar(R).sub(cam.position).dot(L.dir) < -1.5, z = view.z, okz = z >= L.min && z <= L.max; w.project(cam); const dist = roam.fk > .5 && !L.moon ? L.dir.clone().multiplyScalar(R + 1).distanceTo(cam.position) : 0, vis = active === planet && L.show !== false && (roam.fk > .5 && !L.moon ? dist < 11 && w.z < 1 : facing) && okz && w.z < 1 && Math.abs(w.x) < 1.05 && Math.abs(w.y) < 1.05; L.el.style.visibility = vis ? 'visible' : 'hidden'; if (vis) L.el.style.transform = `translate(-50%,-50%) translate(${((w.x + 1) / 2 * W).toFixed(1)}px,${((1 - w.y) / 2 * H).toFixed(1)}px)`; }
+    for (const L of labels) { const w = L.moon ? (L.moon === 2 ? moon2 : moon).position.clone().add(V(0, 0, 4.3)) : L.dir.clone().multiplyScalar(R + height(L.dir) + L.lift); const facing = L.moon || L.dir.clone().multiplyScalar(R).sub(cam.position).dot(L.dir) < -1.5, z = view.z, okz = z >= L.min && z <= L.max; w.project(cam); const dist = roam.fk > .5 && !L.moon ? L.dir.clone().multiplyScalar(R + 1).distanceTo(cam.position) : 0, vis = active === planet && L.show !== false && (roam.fk > .5 && !L.moon ? dist < 11 && w.z < 1 : facing) && okz && w.z < 1 && Math.abs(w.x) < 1.05 && Math.abs(w.y) < 1.05; L.el.style.visibility = vis ? 'visible' : 'hidden'; if (vis) L.el.style.transform = `translate(-50%,-50%) translate(${((w.x + 1) / 2 * W).toFixed(1)}px,${((1 - w.y) / 2 * H).toFixed(1)}px)`; }
   }
 
   function setProgress(p, now) {

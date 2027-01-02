@@ -3433,7 +3433,7 @@ input, textarea, select { font-family: var(--sans); }
       <button data-r="0" aria-expanded="false"><span class="on">수업 중</span>2단계 엔트리 숲<em>블록 코딩으로 첫 프로그램을 만들고, 궁금한 것을 실험할 수 있는 질문으로 바꿉니다.</em></button>
       <button data-r="2" aria-expanded="false"><span class="on">수업 중</span>3단계 AI 화산<em>생성형 AI가 무엇인지 알고 글, 그림, 음악, 영상을 만들며 바르게 쓰는 법을 배웁니다.</em></button>
       <button data-r="3" aria-expanded="false"><span class="on">수업 중</span>4단계 파이썬 협곡<em>출력부터 함수까지 다섯 단계로 파이썬을 배우고, COS Pro 모의고사로 관문을 통과합니다. 쓴 코드는 그 자리에서 채점됩니다.</em></button>
-      <button data-r="4" aria-expanded="false"><span>준비 중</span>모든 단계 공통, 탐구 본부<em>어느 단계에서든 나의 질문을 실험하고 정리해 보고서와 발표로 완성합니다.</em></button>
+      <button data-r="4" aria-expanded="false"><span class="on">수업 중</span>모든 단계 공통, 탐구 본부<em>어느 단계에서든 나의 질문을 실험하고 정리해 보고서와 발표로 완성합니다.</em></button>
     </div>
   </div>
   <div class="pi-st"><button class="pi-all" hidden>별 전체 보기</button>
@@ -5338,7 +5338,8 @@ function doLogout(){
   const pm=document.getElementById('payrollModal'); if(pm) pm.remove();
   ['consultLogList','teacherPayslipList','adminPayrollList','adminConsultLogs','adminPasswordList','teacherStudentList'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
   currentUser=null; currentRole=null;
-  _qdWorks=[]; _qdWorksOf=null; qdCloseDialog(); if(_q3) _q3.closeCity();
+  const qb=document.getElementById('qrBox'); if(qb){ qb.remove(); document.body.style.overflow=''; } delete window.QREP; window._qrClose=null;
+  _qdWorks=[]; _qdWorksOf=null; _qdDrafts=[]; qdCloseDialog(); if(_q3) _q3.closeCity();
   cancelFirstPw(); document.getElementById('pwChangeMsg').textContent='';
   ['studentId','studentPw','pwNow','pwNew1','pwNew2'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); // 공용 PC: 다음 학생을 위해 비움
   updateNavUserUI();
@@ -6199,7 +6200,7 @@ function renderStudentPortal(){
   if(!currentUser||currentRole!=='student') return;
   const s=currentUser;
   qdFont(); qdPaintSound();
-  if(_qdWorksOf!==s.id){ _qdWorks=[]; _qdWorksOf=null; }
+  if(_qdWorksOf!==s.id){ _qdWorks=[]; _qdWorksOf=null; _qdDrafts=[]; }
   _qdBox=null;
   const av=document.getElementById('studentAvatar'); av.innerHTML=qdImg('id'); qdPaint3D(av);
   document.getElementById('studentName').textContent=s.name;
@@ -8717,7 +8718,7 @@ const TYPE_LABEL_KR = { program:'프로젝트', report:'보고서', presentation
 const QD_RANKS=[[0,'탐구 준비생'],[1,'새싹 탐구가'],[3,'호기심 탐구가'],[6,'실험 탐구가'],[10,'발견 탐구가'],[15,'발명 탐구가'],[25,'탐구 박사'],[40,'탐구 전설']];
 const QD_SLAM=['자격 인증','대회 수상','작품 제작','탐구보고서','발명/하드웨어'];
 const QD_TITLES={home:'학생 포털',info:'내 정보',classlog:'탐구 결과물',footprint:'탐구발자국',slam:'Q-Grand Slam',pdf:'포트폴리오 PDF'};
-let _qdWorks=[], _qdWorksOf=null, _qdBox=null;
+let _qdDrafts=[], _qdWorks=[], _qdWorksOf=null, _qdBox=null;
 
 function qdEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function qdUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
@@ -8775,7 +8776,7 @@ function qdPaintTop(){
 (()=>{
   const hosts=[...document.querySelectorAll('[data-star]')], intro=document.querySelector('[data-star=intro]'), RG=[...document.querySelectorAll('.pi-rg button')], all=document.querySelector('.pi-all'), gr=document.getElementById('piGrow'), out=gr.closest('.pi-gr').querySelector('output'), wide=matchMedia('(min-width:1000px)'), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let S=null, cv=null, at=null, vis=new Map(), raf=0, last=0, r=-1, m=[0,0], loading=false, full=1;
-  const SAY=k=>k<3?'첫 수업을 기다리는 별입니다.':k<25?'엔트리 숲에 길과 나무가 생깁니다.':k<50?'로봇 기지로 길이 이어집니다.':k<75?'AI 화산의 구름이 걷힙니다.':k<94?'파이썬 협곡에 건물이 섭니다.':k<100?'마지막 길이 성으로 향합니다.':'Q가 완성되었습니다.';
+  const SAY=k=>k<3?'첫 수업을 기다리는 별입니다.':k<25?'엔트리 숲에 길과 나무가 생깁니다.':k<50?'로봇 기지로 길이 이어집니다.':k<75?'AI 화산의 구름이 걷힙니다.':k<94?'파이썬 협곡에 건물이 섭니다.':k<100?'마지막 길이 탐구 본부로 향합니다.':'Q가 완성되었습니다.';
   function show(i){ r=i; RG.forEach(b=>b.setAttribute('aria-expanded',+b.dataset.r===i)); all.hidden=i<0; const im=intro.querySelector('img'); im.src=i<0?'planet/img/star.webp':`planet/img/r${i}.webp`; intro.classList.toggle('rg',i>=0); if(S&&at===intro){ if(i>=0&&full<1){ full=1; gr.value=100; S.grow(1); out.textContent=SAY(100); } S.go(i); } }
   RG.forEach(b=>b.onclick=()=>show(r===+b.dataset.r?-1:+b.dataset.r)); all.onclick=()=>show(-1);
   let gt=0; gr.oninput=()=>{ out.textContent=SAY(+gr.value); if(r>=0) show(-1); cancelAnimationFrame(gt); gt=requestAnimationFrame(()=>{ full=gr.value/100; if(S) S.grow(full); }); };
@@ -8785,7 +8786,7 @@ function qdPaintTop(){
   const wake=()=>{ if(!raf&&S&&at) { last=performance.now(); raf=requestAnimationFrame(loop); } };
   function choose(){ let h=null,b=.02; vis.forEach((v,k)=>{ if(v>b){ b=v; h=k; } }); if(h&&wide.matches){ if(!S) load(); else { place(h); wake(); } } else if(!h&&raf){ cancelAnimationFrame(raf); raf=0; } }
   function load(){ if(loading) return; loading=true; const three=window.THREE?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-    three.then(()=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='planet/star.js?v=1244'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })).then(()=>new Promise(k=>(window.requestIdleCallback||setTimeout)(k,{timeout:1500}))).then(()=>{ cv=document.createElement('canvas'); const x=window.QuviaPlanet(); x.mini(cv); S=x; choose(); }).catch(e=>console.warn('3D 별을 불러오지 못해 그림으로 보여 줍니다.',e)); }
+    three.then(()=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='planet/star.js?v=1245'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })).then(()=>new Promise(k=>(window.requestIdleCallback||setTimeout)(k,{timeout:1500}))).then(()=>{ cv=document.createElement('canvas'); const x=window.QuviaPlanet(); x.mini(cv); S=x; choose(); }).catch(e=>console.warn('3D 별을 불러오지 못해 그림으로 보여 줍니다.',e)); }
   const start=()=>{ if(!window.IntersectionObserver) return; const io=new IntersectionObserver(L=>{ L.forEach(e=>vis.set(e.target,e.isIntersecting?e.intersectionRatio+.03:0)); choose(); },{threshold:[0,.25,.5,.75]}); hosts.forEach(h=>io.observe(h)); };
   if(document.readyState==='complete') start(); else addEventListener('load',start);
   addEventListener('resize',()=>{ size(); choose(); }); document.addEventListener('visibilitychange',wake);
@@ -8915,16 +8916,79 @@ function openPlanetBoard(who){
   const go=()=>window.QBoard.mount(box);
   if(window.QBoard) return go();
   box.innerHTML='<p style="padding:24px">기록을 불러오고 있습니다</p>';
-  const s=document.createElement('script'); s.src='planet/board.js?v=1244'; s.onload=go;
+  const s=document.createElement('script'); s.src='planet/board.js?v=1245'; s.onload=go;
   s.onerror=()=>{ s.remove(); box.innerHTML='<p style="padding:24px">기록 화면 파일(planet/board.js)을 찾지 못했습니다. planet 폴더를 모두 올렸는지 확인해 주세요.</p>'; };
   document.head.appendChild(s);
 }
+/* 탐구보고서는 이름과 생년월일로 만든 확인 코드 아래에 저장된다. 같은 코드를 만들어 로그인 없이 잇는다 */
+const QR_T={"e1": "AI와 함께하는 나의 하루", "e2": "나를 알아보는 생활 실험실", "e3": "작은 생명 관찰 연구소", "e4": "우리 동네 발견 탐험대", "e5": "시원하고 깨끗한 여름 만들기", "e6": "안전을 돕는 똑똑한 발명", "e7": "나의 질문이 작품이 되다", "m1": "우리 지역의 명소와 사람", "m2": "데이터로 살펴보는 학습과 집중", "m3": "생명을 이해하는 측정과 기술", "m4": "모두를 위한 기술과 공간", "m5": "지속가능한 에너지 시스템 설계", "m6": "믿을 수 있는 AI의 조건", "m7": "나의 관심 분야를 연구로 발전시키기"};
+const QR_SHA = (function () {
+    var K = [], H0 = [], n = 2, c = 0;
+    function isPrime(x) { for (var d = 2; d * d <= x; d++) if (x % d === 0) return false; return true; }
+    while (c < 64) { if (isPrime(n)) { if (c < 8) H0[c] = (Math.pow(n, 0.5) % 1) * 4294967296 | 0; K[c] = (Math.pow(n, 1 / 3) % 1) * 4294967296 | 0; c++; } n++; }
+    function rr(k, x) { return (x >>> k) | (x << (32 - k)); }
+    return function (msg) {
+      var bytes = new TextEncoder().encode(msg), l = bytes.length, nb = ((l + 9 + 63) >> 6) << 6, buf = new Uint8Array(nb);
+      buf.set(bytes); buf[l] = 0x80;
+      var dv = new DataView(buf.buffer); dv.setUint32(nb - 4, (l * 8) >>> 0); dv.setUint32(nb - 8, Math.floor(l * 8 / 4294967296));
+      var h = H0.slice(), w = new Array(64), i, off;
+      for (off = 0; off < nb; off += 64) {
+        for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+        for (i = 16; i < 64; i++) { var s0 = rr(7, w[i - 15]) ^ rr(18, w[i - 15]) ^ (w[i - 15] >>> 3), s1 = rr(17, w[i - 2]) ^ rr(19, w[i - 2]) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+        var a = h[0], b = h[1], cc = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+        for (i = 0; i < 64; i++) {
+          var S1 = rr(6, e) ^ rr(11, e) ^ rr(25, e), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K[i] + w[i]) | 0,
+            S0 = rr(2, a) ^ rr(13, a) ^ rr(22, a), mj = (a & b) ^ (a & cc) ^ (b & cc), t2 = (S0 + mj) | 0;
+          hh = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+        }
+        h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + cc) | 0; h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+      }
+      return h.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+    };
+  })();
+function qrBirth(v){
+  const t=String(v||'').trim(), p=t.match(/^(\d{4}|\d{2})\D+(\d{1,2})\D+(\d{1,2})\D*$/), d=p?p[1]+p[2].padStart(2,'0')+p[3].padStart(2,'0'):t.replace(/\D/g,'');
+  const b=d.length===6?(+d.slice(0,2)>=90?'19':'20')+d:d, m=+b.slice(4,6), k=+b.slice(6,8);
+  return b.length===8&&+b.slice(0,4)>=1990&&+b.slice(0,4)<=2030&&m>=1&&m<=12&&k>=1&&k<=31?b:'';
+}
+function qrOwn(u){
+  const b=qrBirth(u.birth), n=String(u.name||'').normalize('NFC').replace(/\s+/g,'').toLowerCase(); return b&&n?QR_SHA('quvia-lab-2026|'+n+'|'+b).slice(0,40):'';
+}
+function qrLinked(u){ try{ return localStorage.getItem('quvia-rp-'+u.id)||''; }catch(e){ return ''; } }
+const qrLv=u=>/중|고/.test(u.grade||'')||(!/초|\d/.test(u.grade||'')&&/중학교|고등학교/.test(u.school||''))||(/^\d/.test(u.grade||'')&&/중학교|고등학교|중$|고$/.test(u.school||''))?'m':'e';
+let _qrWarn=false;
+/* 내 보고서 불러오기: 제출한 것은 작품으로 세고, 쓰는 중인 것은 보고서 칸에만 보여 준다 */
+async function qrLoad(u){
+  _qrWarn=false; const sid=qrLinked(u)||qrOwn(u); if(!sid) return [];
+  try{
+    const base='projects/quvia-lab/databases/(default)/documents', r=await fetch('https://firestore.googleapis.com/v1/'+base+':batchGet?key='+encodeURIComponent(firebaseKey()),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({documents:Object.keys(QR_T).map(t=>base+'/quvia_reports/'+sid+'_'+t)})});
+    if(!r.ok) throw new Error(r.status);
+    return (await r.json()).filter(x=>x.found).map(x=>{
+      const f=x.found.fields||{}, v=k=>(f[k]&&f[k].stringValue)||'', tid=v('topicId'); let d={}; try{ d=JSON.parse(v('json')||'{}'); }catch(e){}
+      const on=!!(f.submitted&&f.submitted.booleanValue), at=new Date((f.updatedAt&&f.updatedAt.timestampValue)||0), p=n=>String(n).padStart(2,'0');
+      const j=(...k)=>k.map(q=>String(d[q]||'').trim()).filter(Boolean).join('\n'), many=(...k)=>k.map(q=>Array.isArray(d[q])?d[q].join(', '):'').filter(Boolean).join(', '), rows=(c,n,w)=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,q)=>String(d[c+i+'_'+q]||'').trim()).filter(Boolean).join(' ')).filter(Boolean).join('\n');
+      const G={e1:[j('picked','a1'),j('a2','a3'),j('a4','a5')],m1:[j('question','r1'),j('appName','appUser','r5')+(many('tools')?'\n'+many('tools'):''),j('r6','r7')]}[tid]||(tid[0]==='e'?[j('q','guess'),[many('method'),j('methodNote'),rows('log',4,3)].filter(Boolean).join('\n'),j('learn','more','feel')]:[j('q','bg','hyp'),[many('method'),j('methodNote','g1')].filter(Boolean).join('\n'),j('g2','g3','g4','g5')]);
+      return QR_T[tid]&&{id:'qr_'+tid,type:'report',title:QR_T[tid],date:+at?at.getFullYear()+'-'+p(at.getMonth()+1)+'-'+p(at.getDate()):'',description:G[0],process:G[1].trim(),learnings:G[2],qr:tid,draft:!on};
+    }).filter(Boolean);
+  }catch(e){ console.warn('탐구보고서를 불러오지 못했습니다.',e); _qrWarn=true; return []; }
+}
+function firebaseKey(){ return 'AIzaSyCu3LVdeQbdxSL1mq3NM_DUpuMe9wRv-1Q'; }
+/* 포털 안에서 보고서 작성소 열기 */
+async function qrOpen(tid){
+  const u=currentUser; if(!u||currentRole!=='student'||document.getElementById('qrBox')) return; qdCloseDialog();
+  window.QREP={id:u.id,sid:qrOwn(u),name:u.name||'',level:tid?tid[0]:qrLv(u),grade:u.grade||'',go:tid||''};
+  const b=document.createElement('div'); b.id='qrBox'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','탐구보고서'); b.innerHTML='<header><button type="button">탐구 결과물로 돌아가기</button><strong>탐구보고서</strong></header><iframe title="탐구보고서 작성소" src="planet/report.html?v=1245"></iframe>';
+  document.body.append(b); const o=document.body.style.overflow; document.body.style.overflow='hidden'; const x=b.querySelector('button'), f=b.querySelector('iframe'); x.focus();
+  window._qrClose=async()=>{ if(x.disabled) return; x.disabled=true; x.textContent='저장하고 있습니다'; let ok=true; try{ const q=f.contentWindow.qleave; if(q) ok=await Promise.race([q(),new Promise(r=>setTimeout(()=>r(false),4000))]); }catch(e){} b.remove(); document.body.style.overflow=o; delete window.QREP; window._qrClose=null; if(!ok) alert('인터넷이 불안정해 이 컴퓨터에만 저장했습니다. 이 컴퓨터에서 다시 열면 이어집니다.'); qdLoadWorks(); };
+  x.onclick=window._qrClose;
+}
 function openPlanet(kind){
   try{
-    if(kind==='student'&&currentUser&&currentRole==='student') sessionStorage.setItem('quvia-who',JSON.stringify({id:currentUser.id,name:currentUser.name}));
+    const u=currentUser;
+    if(kind==='student'&&u&&currentRole==='student') sessionStorage.setItem('quvia-who',JSON.stringify({id:u.id,name:u.name,rp:qrLinked(u)||qrOwn(u),lv:qrLv(u),gr:u.grade||''}));
     else sessionStorage.removeItem('quvia-who');
   }catch(e){}
-  const url=kind==='teacher'?'planet/teacher.html?v=1244':'planet/?v=1244';
+  const url=kind==='teacher'?'planet/teacher.html?v=1245':'planet/?v=1245';
   if(!window.open(url,'_blank')) location.href=url;
 }
 function qdRenderHome(msg){
@@ -8956,14 +9020,14 @@ async function qdLoadWorks(){
   if(!currentUser||currentRole!=='student') return;
   const sid=currentUser.id;
   if(!window._fbGetArchiveProjects) await new Promise(r=>{ window.addEventListener('fbReady',r,{once:true}); setTimeout(r,6000); });
-  const list=window._fbGetArchiveProjects?await window._fbGetArchiveProjects(sid):[];
+  const me=currentUser, [arch,reps]=await Promise.all([window._fbGetArchiveProjects?window._fbGetArchiveProjects(sid):[],qrLoad(me)]), list=[...arch,...reps.filter(r=>!r.draft)];
   if(!currentUser||currentRole!=='student'||currentUser.id!==sid) return;
   if(!window._fbGetArchiveProjects||window._archiveErr){ // 불러오기 실패를 '0개'로 보여주지 않는다
     const m='작품을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 로그인해 주세요.';
     if(_qdWorksOf!==sid){ const a=document.getElementById('qdSay'), b=document.querySelector('#studentArchiveWorks .qd-empty'); if(a) a.textContent=m; if(b) b.textContent=m; }
     return;
   }
-  const same=_qdWorksOf===sid&&_qdWorks.length===list.length;
+  const same=_qdWorksOf===sid&&_qdWorks.length===list.length; _qdDrafts=reps.filter(r=>r.draft);
   _qdWorks=[...list].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.id||'').localeCompare(String(a.id||''))); _qdWorksOf=sid;
   if(_currentStudentTab==='home'&&!same) qdRenderHome();
   if(_currentStudentTab==='classlog') qdRenderWorks();
@@ -8987,7 +9051,7 @@ function qdShow(i){
   qdOpenDialog(`<div class="qd-dlg">${qdUrl(w.thumbnailUrl)?`<img class="shot" src="${qdEsc(w.thumbnailUrl)}" alt="" onerror="this.remove()">`:''}
     <h3>${qdEsc(w.title||'무제')}</h3><p class="sub">${qdEsc([TYPE_LABEL_KR[w.type]||w.type,w.date].filter(Boolean).join(', '))}</p>
     ${sec('작품 설명',w.description)}${sec('만든 과정',w.process)}${sec('배운 점',w.learnings)}${sec('사용한 기술',Array.isArray(w.techStack)?w.techStack.join(', '):w.techStack)}
-    <div class="row">${links}<button onclick="qdCloseDialog()">닫기</button></div></div>`);
+    <div class="row">${links}${w.qr?`<button class="go" onclick="qrOpen('${w.qr}')">보고서 전체 보기</button>`:''}<button onclick="qdCloseDialog()">닫기</button></div></div>`);
 }
 function qdOpenBox(b){ _qdBox=b; qdSound.open(Object.keys(QD_BOXES).indexOf(b)); qdRenderWorks(); window.scrollTo(0,0); }
 function qdRenderWorks(){
@@ -9001,8 +9065,9 @@ function qdRenderWorks(){
       </div><div class="qd-addrow">${add}<span>작품을 올린 뒤 이 화면에 다시 들어오면 새 건물이 세워집니다.</span></div>`;
   } else {
     const items=_qdWorks.map((w,i)=>[w,i]).filter(([w])=>QD_BOXES[_qdBox].has(w));
-    el.innerHTML=items.length?`<div class="qd-list">${items.map(([w,i])=>`<button class="qd-work" onclick="qdShow(${i})"><div class="pic">${qdUrl(w.thumbnailUrl)?`<img src="${qdEsc(w.thumbnailUrl)}" alt="" loading="lazy" onerror="this.remove()">`:qdImg(qdTypeIcon(w.type),null,'i3')}</div><b>${qdEsc(w.title||'무제')}</b><small>${qdEsc([TYPE_LABEL_KR[w.type]||w.type,w.date].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`
-      :`<div class="qd-empty">아직 ${QD_BOXES[_qdBox].none} 없습니다. 첫 작품을 올려 보세요.<br>${add}</div>`;
+    const rep=_qdBox==='report', dr=rep?_qdDrafts:[], wr=rep?`<div class="qd-addrow" style="margin-bottom:22px"><button class="qd-add" onclick="qrOpen('')">탐구보고서 쓰기</button><span>큐비아 행성의 탐구 본부에서 쓴 보고서가 자동으로 모입니다. 선생님께 제출하면 작품으로 셉니다.</span></div>${_qrWarn?'<p role="alert" style="margin:0 0 18px">탐구보고서를 불러오지 못했습니다. 인터넷을 확인하고 다시 들어와 주세요.</p>':''}${dr.length?`<h3 style="margin:8px 0 14px">쓰고 있는 보고서</h3><div class="qd-list" style="margin-bottom:28px">${dr.map(w=>`<button class="qd-work" onclick="qrOpen('${w.qr}')"><div class="pic">${qdImg('report',null,'i3')}</div><b>${qdEsc(w.title)}</b><small>작성 중, ${qdEsc(w.date)}</small></button>`).join('')}</div>${items.length?'<h3 style="margin:0 0 14px">완성한 보고서</h3>':''}`:''}`:'';
+    el.innerHTML=wr+(items.length?`<div class="qd-list">${items.map(([w,i])=>`<button class="qd-work" onclick="qdShow(${i})"><div class="pic">${qdUrl(w.thumbnailUrl)?`<img src="${qdEsc(w.thumbnailUrl)}" alt="" loading="lazy" onerror="this.remove()">`:qdImg(qdTypeIcon(w.type),null,'i3')}</div><b>${qdEsc(w.title||'무제')}</b><small>${qdEsc([TYPE_LABEL_KR[w.type]||w.type,w.date].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`
+      :dr.length?'':`<div class="qd-empty">아직 ${QD_BOXES[_qdBox].none} 없습니다. ${rep?'위의 단추를 눌러 첫 보고서를 써 보세요.':'첫 작품을 올려 보세요.<br>'+add}</div>`);
   }
   qdPaint3D(el);
 }
@@ -10868,5 +10933,12 @@ function deleteReview(i){
   document.querySelectorAll('input[type=password]').forEach(add);
 })();
 </script>
+<style>
+#qrBox{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#e8e4dc}
+#qrBox header{display:flex;align-items:center;gap:18px;padding:10px 18px;background:#1d2f28;color:#fff;font:600 17px/1.4 var(--qf,var(--sans,sans-serif))}
+#qrBox header button{border:0;border-radius:8px;background:#f6f4ea;color:#23493a;font:inherit;font-size:16px;padding:10px 16px;min-height:44px;cursor:pointer}#qrBox header button:focus-visible{outline:3px solid #ffd43b}
+#qrBox iframe{flex:1;width:100%;border:0}
+.qd-dlg .row button.go{background:var(--cobalt);color:#fff}button.qd-add{border:0;cursor:pointer;font-family:inherit}
+</style>
 </body>
 </html>
